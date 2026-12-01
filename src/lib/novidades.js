@@ -155,6 +155,12 @@ window.FSM_NOVIDADES =
         perfis: ['gerente', 'coordenador', 'administrador'],
         texto:
           'Ao criar uma conta, você escolhe se o convite de primeiro acesso já sai por e-mail; a escolha é obrigatória.'
+      },
+      {
+        id: 29,
+        data: '2026-12-01',
+        perfis: ['analista', 'gerente'],
+        texto: 'A Semed aparece para todos os analistas na presença, no registro e no agendamento de visitas.'
       }
     ];
 

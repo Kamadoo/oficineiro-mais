@@ -1826,7 +1826,8 @@ class Component extends DCLogic {
           novaVisita: {
             ...visita,
             analista: e.target.value,
-            escola: a && escola && escola.carteira_id === a.carteira_id ? visita.escola : ''
+            escola:
+              a && escola && (escola.carteira_id === a.carteira_id || escola.comum_aos_analistas) ? visita.escola : ''
           }
         });
       },
@@ -2247,7 +2248,7 @@ class Component extends DCLogic {
         .map(c => ({ valor: c.id, rotulo: c.nome + ' · ' + c.carteira_id })),
       opcoesDeEscolaDaVisita: analistaDaVisita
         ? escolasAtivas
-            .filter(e => e.carteira_id === analistaDaVisita.carteira_id)
+            .filter(e => e.carteira_id === analistaDaVisita.carteira_id || e.comum_aos_analistas)
             .map(e => ({ valor: String(e.id), rotulo: e.nome }))
         : [],
       dataMinima: hoje,
