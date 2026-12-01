@@ -461,7 +461,7 @@ class Component extends DCLogic {
           rotulo: 'Agenda de hoje' + (v.hora ? ' ' + hmDe(v.hora) : '') + ' · ' + nomeDaEscola(v.escola_id)
         }))
         .concat(
-          contexto.escolasDaCarteira
+          contexto.escolasDeRegistro
             .filter(e => !agendaDeHoje.some(v => v.escola_id === e.id))
             .map(e => ({ valor: String(e.id), rotulo: e.nome }))
         ),

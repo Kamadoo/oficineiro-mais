@@ -157,8 +157,14 @@ window.FSM_NOVIDADES =
           'Ao criar uma conta, você escolhe se o convite de primeiro acesso já sai por e-mail; a escolha é obrigatória.'
       },
       {
-        id: 25,
-        data: '2026-11-27',
+        id: 29,
+        data: '2026-12-01',
+        perfis: ['analista', 'gerente'],
+        texto: 'A SEMED aparece para todos os analistas na presença, no registro e no agendamento de visitas.'
+      },
+      {
+        id: 30,
+        data: '2026-12-01',
         perfis: ['gerente'],
         texto:
           'No onboarding, as linhas de alunos da OS são importadas mesmo sem CPF; os demais cargos continuam exigindo CPF.'
