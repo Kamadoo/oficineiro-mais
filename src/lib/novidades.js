@@ -155,6 +155,13 @@ window.FSM_NOVIDADES =
         perfis: ['gerente', 'coordenador', 'administrador'],
         texto:
           'Ao criar uma conta, você escolhe se o convite de primeiro acesso já sai por e-mail; a escolha é obrigatória.'
+      },
+      {
+        id: 28,
+        data: '2026-12-01',
+        perfis: ['analista'],
+        texto:
+          'A visita registrada antes de encerrar a presença, em qualquer aparelho, passa a contar como registrada naquela presença.'
       }
     ];
 
