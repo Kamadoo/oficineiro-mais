@@ -2,8 +2,9 @@ alter table public.escolas add column if not exists comum_aos_analistas boolean 
 
 update public.escolas
    set comum_aos_analistas = true,
-       nome = 'Semed'
- where sigla = 'Sede';
+       sigla = 'SEMED',
+       nome = case when nome = 'Semed' then 'Secretaria Municipal de Educação' else nome end
+ where sigla in ('Sede', 'SEMED');
 
 create or replace function privado.ve_escola(p_escola smallint)
 returns boolean
