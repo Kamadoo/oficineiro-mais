@@ -161,6 +161,13 @@ window.FSM_NOVIDADES =
         data: '2026-12-01',
         perfis: ['analista', 'gerente'],
         texto: 'A SEMED aparece para todos os analistas na presença, no registro e no agendamento de visitas.'
+      },
+      {
+        id: 30,
+        data: '2026-12-01',
+        perfis: ['gerente'],
+        texto:
+          'No onboarding, as linhas de alunos da OS são importadas mesmo sem CPF; os demais cargos continuam exigindo CPF.'
       }
     ];
 
