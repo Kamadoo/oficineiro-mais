@@ -160,7 +160,7 @@ window.FSM_NOVIDADES =
         id: 29,
         data: '2026-12-01',
         perfis: ['analista', 'gerente'],
-        texto: 'A Semed aparece para todos os analistas na presença, no registro e no agendamento de visitas.'
+        texto: 'A SEMED aparece para todos os analistas na presença, no registro e no agendamento de visitas.'
       }
     ];
 
