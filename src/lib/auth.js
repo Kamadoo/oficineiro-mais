@@ -368,6 +368,64 @@ window.FSM_AUTH =
       }
     }
 
+    function trechosDoPeriodo(ini, fim) {
+      return chamarTudo(
+        '/rest/v1/presenca_trechos?select=id,presenca_id,oficineiro_id,escola_id,chegada,saida,ajustado&order=chegada,id&chegada=gte.' +
+          ini +
+          'T00:00:00-03:00&chegada=lte.' +
+          fim +
+          'T23:59:59-03:00',
+        { token: token() }
+      ).catch(() => []);
+    }
+
+    function minutosDoTrecho(trecho) {
+      return trecho.saida
+        ? Math.max(0, Math.round((Date.parse(trecho.saida) - Date.parse(trecho.chegada)) / 60000))
+        : 0;
+    }
+
+    function comTrechos(presencas, trechos) {
+      if (!Array.isArray(presencas) || !Array.isArray(trechos) || !trechos.length) return presencas;
+      const doDia = {};
+      trechos.forEach(trecho => (doDia[trecho.presenca_id] = doDia[trecho.presenca_id] || []).push(trecho));
+      return presencas.map(presenca => (doDia[presenca.id] ? { ...presenca, trechos: doDia[presenca.id] } : presenca));
+    }
+
+    function porEscola(presencas, trechos) {
+      if (!Array.isArray(presencas) || !Array.isArray(trechos) || !trechos.length) return presencas;
+      const doDia = {};
+      trechos.forEach(trecho => (doDia[trecho.presenca_id] = doDia[trecho.presenca_id] || []).push(trecho));
+      const linhas = [];
+      presencas.forEach(presenca => {
+        const lista = doDia[presenca.id];
+        if (!lista) {
+          linhas.push(presenca);
+          return;
+        }
+        const escolas = [];
+        lista.forEach(trecho => {
+          let grupo = escolas.find(item => item[0].escola_id === trecho.escola_id);
+          if (!grupo) escolas.push((grupo = []));
+          grupo.push(trecho);
+        });
+        escolas.forEach(grupo => {
+          const aberto = grupo.some(trecho => !trecho.saida);
+          linhas.push({
+            ...presenca,
+            escola_id: grupo[0].escola_id,
+            inicio: grupo[0].chegada,
+            fim: aberto ? null : grupo[grupo.length - 1].saida,
+            pausa_inicio: null,
+            pausa_fim: null,
+            trabalhado_min: aberto ? null : grupo.reduce((soma, trecho) => soma + minutosDoTrecho(trecho), 0),
+            trechos: grupo
+          });
+        });
+      });
+      return linhas;
+    }
+
     function comRecusa(promessa, detalhes) {
       return promessa.catch(e => {
         if (e && e.status >= 400 && e.status < 500 && e.status !== 401)
@@ -527,6 +585,52 @@ window.FSM_AUTH =
       },
       minhaPresencaHoje() {
         return chamar('/rest/v1/rpc/minha_presenca_hoje', { metodo: 'POST', token: token(), corpo: {} });
+      },
+      meuDiaIntegral() {
+        return chamar('/rest/v1/rpc/meu_dia_integral', { metodo: 'POST', token: token(), corpo: {} });
+      },
+      escolasProximas(lat, lng, precisao) {
+        return chamar('/rest/v1/rpc/escolas_proximas', {
+          metodo: 'POST',
+          token: token(),
+          corpo: {
+            p_lat: Number(lat),
+            p_lng: Number(lng),
+            p_precisao: precisao == null ? null : Math.round(precisao)
+          }
+        });
+      },
+      marcarTrecho(tipo, escola, lat, lng, precisao, quando) {
+        return comRecusa(
+          chamar('/rest/v1/rpc/marcar_trecho', {
+            metodo: 'POST',
+            token: token(),
+            corpo: {
+              p_tipo: tipo,
+              p_escola: escola == null ? null : Number(escola),
+              p_lat: lat == null ? null : Number(lat),
+              p_lng: lng == null ? null : Number(lng),
+              p_precisao: precisao == null ? null : Math.round(precisao),
+              p_quando: quando || null
+            }
+          }),
+          { evento: tipo === 'chegada' ? 'Chegada na escola' : 'Saída da escola' }
+        );
+      },
+      solicitarAjusteTrecho(d) {
+        return chamar('/rest/v1/rpc/solicitar_ajuste_trecho', {
+          metodo: 'POST',
+          token: token(),
+          corpo: {
+            p_tipo: d.tipo,
+            p_data: d.data,
+            p_escola: d.escola ? Number(d.escola) : null,
+            p_trecho: d.trecho ? Number(d.trecho) : null,
+            p_chegada: d.entrada || null,
+            p_saida: d.saida || null,
+            p_motivo: d.motivo
+          }
+        });
       },
       meuEspelho(competencia) {
         if (competencia && !/^\d{4}-\d{2}-\d{2}$/.test(String(competencia)))
@@ -736,15 +840,19 @@ window.FSM_AUTH =
           throw new Error('Não foi possível salvar o registro. Confira se ele ainda está dentro do prazo.');
         return r[0];
       },
-      presencasPeriodo(ini, fim) {
+      presencasPeriodo(ini, fim, integral) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ini)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(fim)))
           return Promise.reject(new Error('Período inválido.'));
-        return chamar(
+        const pedido = chamar(
           '/rest/v1/presencas?select=id,data,inicio,fim,pausa_inicio,pausa_fim,conferencia,excedente_min,excedente_status,motivo,justificativa,motivo_excedente,conferencia_status,conferencia_obs,excedente_obs,trabalhado_min,ponto,falta_status,falta_motivo,falta_horarios,falta_obs,marcacoes_informadas&order=data&data=gte.' +
             ini +
             '&data=lte.' +
             fim,
           { token: token() }
+        );
+        if (!integral) return pedido;
+        return Promise.all([pedido, trechosDoPeriodo(ini, fim)]).then(([presencas, trechos]) =>
+          comTrechos(presencas, trechos)
         );
       },
       registrosPeriodo(ini, fim) {
@@ -1182,15 +1290,18 @@ window.FSM_AUTH =
       presencasRede(ini, fim) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ini)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(fim)))
           return Promise.reject(new Error('Período inválido.'));
-        return chamarTudo(
-          '/rest/v1/presencas?select=' +
-            CAMPOS_PRES +
-            '&order=data.desc,inicio,id&data=gte.' +
-            ini +
-            '&data=lte.' +
-            fim,
-          { token: token() }
-        );
+        return Promise.all([
+          chamarTudo(
+            '/rest/v1/presencas?select=' +
+              CAMPOS_PRES +
+              '&order=data.desc,inicio,id&data=gte.' +
+              ini +
+              '&data=lte.' +
+              fim,
+            { token: token() }
+          ),
+          trechosDoPeriodo(ini, fim)
+        ]).then(([presencas, trechos]) => porEscola(presencas, trechos));
       },
       definirContratada(usuario, documento) {
         const d = String(documento || '').replace(/\D/g, '');

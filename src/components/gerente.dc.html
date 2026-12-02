@@ -1316,7 +1316,12 @@ class Component extends DCLogic {
       if (!c.mudanca_escola || !c.mudanca_vale || c.mudanca_vale > hoje) return c.escola_id;
       return c.mudanca_escola;
     };
-    const oficineirosFiltrados = oficineirosAtivos.filter(c => escolaNoFiltro(escolaAtualDe(c)));
+    const oficineirosFiltrados = oficineirosAtivos.filter(c =>
+      escolaAtualDe(c)
+        ? escolaNoFiltro(escolaAtualDe(c))
+        : (s.presencasRede || []).some(p => p.oficineiro_id === c.id && escolaNoFiltro(p.escola_id)) ||
+          (!s.escolaFiltro && !s.carteiraFiltro)
+    );
     const presencasDe = id => dados.pres.filter(p => p.oficineiro_id === id);
     const diasPresentesDe = id =>
       new Set(
@@ -1862,11 +1867,13 @@ class Component extends DCLogic {
     const { escolaPorId, nomeDaEscola, rotuloDaCarteira } = valores;
     const situacaoDaConta = c => (!c.ativo ? 'desativada' : c.primeiro_acesso ? 'primeiro' : 'ativa');
     const atuacaoDaConta = c =>
-      c.papel === 'oficineiro' || c.papel === 'direcao'
-        ? nomeDaEscola(c.escola_id)
-        : c.papel === 'analista'
-          ? 'Carteira ' + rotuloDaCarteira(c.carteira_id)
-          : 'Toda a rede';
+      c.papel === 'oficineiro' && c.cargo === 'tempo_integral' && !c.escola_id
+        ? 'Sem escola fixa'
+        : c.papel === 'oficineiro' || c.papel === 'direcao'
+          ? nomeDaEscola(c.escola_id)
+          : c.papel === 'analista'
+            ? 'Carteira ' + rotuloDaCarteira(c.carteira_id)
+            : 'Toda a rede';
     const podeAlterarConta = c => !c.eu && c.papel !== 'administrador';
     const contasNaSituacao = k => s.contas.filter(c => situacaoDaConta(c) === k).length;
     const contaAberta = s.contaAberta ? s.contas.find(c => c.id === s.contaAberta) : null;

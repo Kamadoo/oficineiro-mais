@@ -157,6 +157,7 @@ window.FSM_BASE = (() => {
       mostraN: 'none'
     });
     const linhas = [];
+    const porEscola = {};
     let contab = 0,
       naoContab = 0,
       trabalhados = 0,
@@ -217,7 +218,15 @@ window.FSM_BASE = (() => {
       }
       const fechado = !!p.fim && !(p.pausa_inicio && !p.pausa_fim),
         t = fechado ? trab(p) : null,
+        trechos = p.trechos || [],
         obs = [];
+      trechos.forEach(trecho => {
+        const nome = o.nomeDaEscola ? o.nomeDaEscola(trecho.escola_id) : String(trecho.escola_id);
+        if (trecho.saida)
+          porEscola[nome] =
+            (porEscola[nome] || 0) +
+            Math.max(0, Math.round((new Date(trecho.saida) - new Date(trecho.chegada)) / 60000));
+      });
       if (!fechado)
         obs.push(
           p.fim ? 'Volta do almoço não registrada' : dia === o.hojeIso ? 'Jornada em andamento' : 'Saída não registrada'
@@ -229,8 +238,21 @@ window.FSM_BASE = (() => {
           naoContab += t - LIM;
           obs.push(t - LIM + ' min acima de 8h, não contabilizados');
         }
-        if (!p.pausa_inicio) obs.push('Jornada sem almoço');
+        if (!p.pausa_inicio && !trechos.length) obs.push('Jornada sem almoço');
       }
+      if (trechos.length)
+        obs.unshift(
+          trechos
+            .map(
+              trecho =>
+                (o.nomeDaEscola ? o.nomeDaEscola(trecho.escola_id) : '') +
+                ' ' +
+                hora(trecho.chegada) +
+                '–' +
+                (trecho.saida ? hora(trecho.saida) : '//')
+            )
+            .join(' · ')
+        );
       if (aj && aj.tipo !== 'falta') obs.push('Horários ajustados por justificativa aprovada');
       linhas.push({
         data: b.data,
@@ -255,7 +277,10 @@ window.FSM_BASE = (() => {
         ['Não contabilizadas', dur(naoContab)],
         ['Dias trabalhados', String(trabalhados)],
         ['Faltas justificadas', String(faltasJ)],
-        ['Faltas não justificadas', String(faltasN)]
+        ['Faltas não justificadas', String(faltasN)],
+        ...Object.keys(porEscola)
+          .sort()
+          .map(nome => ['Horas em ' + nome, dur(porEscola[nome])])
       ].map(x => ({ l: x[0], v: x[1] }))
     };
   }

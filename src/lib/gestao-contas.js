@@ -32,11 +32,13 @@ window.FSM_GESTAO_CONTAS = (() => {
       return e ? e.nome : '';
     };
     const atuacaoDaConta = c =>
-      c.papel === 'oficineiro' || c.papel === 'direcao'
-        ? nomeDaEscola(c.escola_id) || 'Escola não encontrada'
-        : c.papel === 'analista'
-          ? 'Carteira ' + ((carteiraPorId[c.carteira_id] || {}).rotulo || c.carteira_id || '')
-          : 'Toda a rede';
+      c.papel === 'oficineiro' && c.cargo === 'tempo_integral' && !c.escola_id
+        ? 'Sem escola fixa · escolhe a escola em cada marcação'
+        : c.papel === 'oficineiro' || c.papel === 'direcao'
+          ? nomeDaEscola(c.escola_id) || 'Escola não encontrada'
+          : c.papel === 'analista'
+            ? 'Carteira ' + ((carteiraPorId[c.carteira_id] || {}).rotulo || c.carteira_id || '')
+            : 'Toda a rede';
     const situacaoDaConta = c => (!c.ativo ? 'desativada' : c.primeiro_acesso ? 'primeiro' : 'ativa');
     const SITUACOES_DE_CONTA = {
       ativa: ['Ativo', 'var(--texto-verde-700)', 'var(--fundo-verde-80)'],
@@ -122,7 +124,11 @@ window.FSM_GESTAO_CONTAS = (() => {
               ' · ' +
               contaAberta.mudanca_motivo
             : '',
-          podeEscola: podeGerir(contaAberta) && contaAberta.papel === 'oficineiro' && contaAberta.ativo,
+          podeEscola:
+            podeGerir(contaAberta) &&
+            contaAberta.papel === 'oficineiro' &&
+            contaAberta.cargo !== 'tempo_integral' &&
+            contaAberta.ativo,
           podeJornada: podeGerir(contaAberta) && contaAberta.papel === 'oficineiro' && contaAberta.ativo,
           podeCargo: podeGerir(contaAberta) && contaAberta.papel === 'oficineiro' && contaAberta.ativo,
           cargoAtual: NOMES_DE_PERFIL[Base.perfilDaConta(contaAberta)],
@@ -293,7 +299,7 @@ window.FSM_GESTAO_CONTAS = (() => {
         ? 'Contas de coordenador e de gerente veem toda a rede. Crie só para quem precisa.'
         : 'Contas de coordenador são criadas pelo Gerente de Projetos.',
       teclaNosPerfis,
-      pedeEscola: nova.papel === 'oficineiro' || nova.papel === 'direcao',
+      pedeEscola: nova.papel === 'direcao' || (nova.papel === 'oficineiro' && nova.cargo !== 'tempo_integral'),
       ehOficineiro: nova.papel === 'oficineiro',
       ehAnalista: nova.papel === 'analista',
       opcoesDeEscolaDaConta: escolasAtivas.map(e => ({ valor: e.sigla, rotulo: e.nome })),

@@ -771,7 +771,12 @@ class Component extends DCLogic {
         escolaDe: id => escolaPorId[id],
         aulas: () => [],
         execucao: () => null,
-        oficineirosDaEscola: id => s.oficineiros.filter(o => o.escola_id === id),
+        oficineirosDaEscola: id =>
+          s.oficineiros.filter(
+            o =>
+              o.escola_id === id ||
+              (!o.escola_id && (s.presencasDoCiclo || []).some(p => p.oficineiro_id === o.id && p.escola_id === id))
+          ),
         visitaDaEscola: id => {
           const v = proxima(id);
           return v

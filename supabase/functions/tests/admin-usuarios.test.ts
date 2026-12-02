@@ -119,6 +119,8 @@ Deno.test('cadastro de oficineiro grava o cargo escolhido', async () => {
   assertEquals(r.status, 201);
   const perfil = pedidos.find((p) => p.caminho === '/rest/v1/perfis' && p.metodo === 'POST');
   assertEquals((perfil?.corpo as Record<string, unknown>).cargo, 'tempo_integral');
+  assertEquals((perfil?.corpo as Record<string, unknown>).escola_id, null);
+  assertEquals(pedidos.some((p) => p.caminho === '/rest/v1/escolas'), false);
   const auditoria = pedidos.find((p) => rpc(p) === 'registrar_acao_admin');
   const detalhes = (auditoria?.corpo as Record<string, Record<string, unknown>>).p_detalhes;
   assertEquals(detalhes.cargo, 'tempo_integral');

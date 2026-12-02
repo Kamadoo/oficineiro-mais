@@ -187,7 +187,8 @@ window.FSM_CONTAS = (() => {
         else if (vistosCpf[cpf]) erro = 'CPF ou CNPJ repetido na linha ' + vistosCpf[cpf];
         else if (vistosEmail[email]) erro = 'E-mail repetido na linha ' + vistosEmail[email];
         else if (!papel) erro = 'Perfil não reconhecido';
-        else if ((papel === 'oficineiro' || papel === 'direcao') && !esc) erro = 'Escola não encontrada';
+        else if ((papel === 'direcao' || (papel === 'oficineiro' && cargo !== 'tempo_integral')) && !esc)
+          erro = 'Escola não encontrada';
         else if (papel === 'analista' && !cart) erro = 'Carteira não encontrada';
         else if (papel === 'oficineiro' && !jornada) erro = 'Horário: deixe em branco (jornada flexível)';
         else if (tel && (tel.length < 10 || tel.length > 11)) erro = 'Telefone inválido';
@@ -204,7 +205,7 @@ window.FSM_CONTAS = (() => {
           cpf,
           papel,
           cargo,
-          escola: papel === 'oficineiro' || papel === 'direcao' ? esc : null,
+          escola: papel === 'direcao' || (papel === 'oficineiro' && cargo !== 'tempo_integral') ? esc : null,
           carteira: papel === 'analista' ? cart : null,
           jornada: papel === 'oficineiro' ? jornada : '',
           contratada: papel === 'oficineiro' ? contratada : '',
@@ -338,7 +339,7 @@ window.FSM_CONTAS = (() => {
     } else if (!f.papel) {
       erro = 'Escolha o perfil.';
       campo = 'ct-nv-perfil';
-    } else if ((f.papel === 'oficineiro' || f.papel === 'direcao') && !f.escola) {
+    } else if ((f.papel === 'direcao' || (f.papel === 'oficineiro' && f.cargo !== 'tempo_integral')) && !f.escola) {
       erro = 'Escolha a escola de atuação.';
       campo = 'ct-nv-escola';
     } else if (f.papel === 'analista' && !f.carteira) {
@@ -375,7 +376,8 @@ window.FSM_CONTAS = (() => {
         papel: f.papel,
         cargo: f.papel === 'oficineiro' ? f.cargo || 'inclusao_digital' : '',
         telefone: tel,
-        escola_sigla: f.papel === 'oficineiro' || f.papel === 'direcao' ? f.escola : '',
+        escola_sigla:
+          f.papel === 'direcao' || (f.papel === 'oficineiro' && f.cargo !== 'tempo_integral') ? f.escola : '',
         carteira_id: f.papel === 'analista' ? f.carteira : ''
       });
       let semContratada = false;

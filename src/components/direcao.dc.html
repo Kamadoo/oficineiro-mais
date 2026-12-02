@@ -983,16 +983,18 @@ class Component extends DCLogic {
       return {
         dia: DIAS[dataDe(data).getDay()].slice(0, 3) + ', ' + dmIso(data),
         horario: p
-          ? (p.fim
-              ? hmTs(p.inicio) + '–' + hmTs(p.fim)
-              : ehHoje
-                ? 'Desde ' + hmTs(p.inicio)
-                : hmTs(p.inicio) + ' · sem saída') +
-            (!p.pausa_inicio
-              ? ''
-              : p.pausa_fim
-                ? ' · pausa ' + hmTs(p.pausa_inicio) + '–' + hmTs(p.pausa_fim)
-                : ' · pausa desde ' + hmTs(p.pausa_inicio))
+          ? p.trechos
+            ? p.trechos.map(t => hmTs(t.chegada) + '–' + (t.saida ? hmTs(t.saida) : '…')).join(' · ')
+            : (p.fim
+                ? hmTs(p.inicio) + '–' + hmTs(p.fim)
+                : ehHoje
+                  ? 'Desde ' + hmTs(p.inicio)
+                  : hmTs(p.inicio) + ' · sem saída') +
+              (!p.pausa_inicio
+                ? ''
+                : p.pausa_fim
+                  ? ' · pausa ' + hmTs(p.pausa_inicio) + '–' + hmTs(p.pausa_fim)
+                  : ' · pausa desde ' + hmTs(p.pausa_inicio))
           : '—',
         horas: p && p.fim ? Base.dur(minutosValidos(p)) : '',
         situacao: situacao[0],
@@ -1048,6 +1050,7 @@ class Component extends DCLogic {
       hojeIso: hoje,
       pres: dados.presencas.filter(p => p.oficineiro_id === oficineiroId && p.data >= inicio && p.data <= fim),
       ajustes: (s.justificativas || []).filter(j => j.oficineiro_id === oficineiroId),
+      nomeDaEscola: () => (s.escola || {}).nome || 'Escola',
       comGrade: data => previstas.some(x => x.data === data)
     });
     const usados = new Set();

@@ -41,8 +41,17 @@ for t in tabelas:
             achados.append(f"VAZAMENTO oficineiro vê {out} linhas de outro oficineiro em {t}")
     if "escola_id" in cols:
         for papel in ("direcao", "oficineiro"):
+            minha = f"(select escola_id from public.perfis where id='{USUARIOS[papel]}')"
+            por_trecho = (
+                {
+                    "perfis": f" and not exists (select 1 from public.presenca_trechos x where x.oficineiro_id = {t}.id and x.escola_id = {minha})",
+                    "presencas": f" and not exists (select 1 from public.presenca_trechos x where x.presenca_id = {t}.id and x.escola_id = {minha})",
+                }.get(t, "")
+                if papel == "direcao"
+                else ""
+            )
             out, erro = rodar(
-                f"select count(*) from public.{t} where escola_id is distinct from (select escola_id from public.perfis where id='{USUARIOS[papel]}')",
+                f"select count(*) from public.{t} where escola_id is distinct from {minha}{por_trecho}",
                 papel,
                 USUARIOS[papel],
             )
