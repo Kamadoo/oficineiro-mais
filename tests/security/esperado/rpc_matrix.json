@@ -407,6 +407,14 @@
   "gerente": "recusado",
   "oficineiro": "recusado"
  },
+ "escolas_proximas(p_lat double precision, p_lng double precision, p_precisao integer)": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
  "espelho_oficineiro(p_oficineiro uuid, p_competencia date)": {
   "administrador": "aceito",
   "analista": "recusado",
@@ -519,6 +527,14 @@
   "gerente": "recusado",
   "oficineiro": "recusado"
  },
+ "marcar_trecho(p_tipo text, p_escola smallint, p_lat double precision, p_lng double precision, p_precisao integer, p_quando timestamp with time zone)": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
  "meu_acesso()": {
   "administrador": "aceito",
   "analista": "aceito",
@@ -534,6 +550,14 @@
   "direcao": "aceito",
   "gerente": "aceito",
   "oficineiro": "aceito"
+ },
+ "meu_dia_integral()": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
  },
  "meu_espelho(p_competencia date)": {
   "administrador": "recusado",
@@ -768,6 +792,14 @@
   "oficineiro": "recusado"
  },
  "solicitar_ajuste(p_tipo text, p_data date, p_entrada time without time zone, p_saida_almoco time without time zone, p_retorno_almoco time without time zone, p_saida time without time zone, p_motivo text)": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
+ "solicitar_ajuste_trecho(p_tipo text, p_data date, p_escola smallint, p_trecho bigint, p_chegada time without time zone, p_saida time without time zone, p_motivo text)": {
   "administrador": "recusado",
   "analista": "recusado",
   "coordenador": "recusado",
