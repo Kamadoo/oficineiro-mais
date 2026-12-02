@@ -222,14 +222,14 @@
         <button onClick="{{ fecharDocumento }}" class="h-38 borda-1-solid-branco-a30 fundo-transparent cor-branco raio-8 p-0-14 fs-14 fw-600 botao-texto">Fechar</button>
         <button onClick="{{ imprimir }}" disabled="{{ documento.bloqueado }}" aria-describedby="rel-bloqueio" class="h-38 borda-0 cor-branco raio-8 p-0-18 fs-14 fw-600 botao-texto {{ documento.botaoClasse }}" style="background:{{ documento.botaoFundo }}">Imprimir / salvar PDF</button>
       </div>
-      <div role="tablist" aria-label="Documento"
+      <sc-if value="{{ comAtividades }}" hint-placeholder-val="{{ true }}"><div role="tablist" aria-label="Documento"
         class="d-flex gap-4 fundo-branco-a8 p-4 raio-10 alinha-si-flex-start quebra-wrap"><button role="tab"
         aria-selected="{{ abaPresenca }}" onClick="{{ verPresenca }}"
         class="min-h-36 borda-0 raio-8 p-0-14 fs-13 fw-700 botao-texto {{ abaPresencaClasse }}"
         style="background:{{ abaPresencaFundo }};color:{{ abaPresencaCor }}">Relatório de Presença na Escola</button><button
         role="tab" aria-selected="{{ abaAtividades }}" onClick="{{ verAtividades }}"
         class="min-h-36 borda-0 raio-8 p-0-14 fs-13 fw-700 botao-texto {{ abaAtividadesClasse }}"
-        style="background:{{ abaAtividadesFundo }};color:{{ abaAtividadesCor }}">Relatório de Atividades</button></div>
+        style="background:{{ abaAtividadesFundo }};color:{{ abaAtividadesCor }}">Relatório de Atividades</button></div></sc-if>
       <sc-if value="{{ documento.bloqueado }}" hint-placeholder-val="{{ false }}">
         <div id="rel-bloqueio" role="status" class="d-flex eixo-column gap-6 fundo-branco-a8 raio-8 p-10-12 fs-13 lh-1p5">
           <span>{{ documento.bloqueio }}</span>

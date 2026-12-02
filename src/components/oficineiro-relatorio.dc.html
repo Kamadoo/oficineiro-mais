@@ -36,7 +36,7 @@
     </div>
   </sc-if>
 
-  <div class="duas-colunas-celular d-grid colunas-repeat-4-minmax-0-1fr gap-12" style="opacity:{{ opacidade }}">
+  <div class="duas-colunas-celular d-grid {{ colunasDosCartoes }} gap-12" style="opacity:{{ opacidade }}">
     <sc-for list="{{ cartoes }}" as="cartao" hint-placeholder-count="4">
       <div style="background:var(--fundo-branco)" class="borda-cinza-110 raio-12 p-16 d-flex eixo-column gap-4 fundo-branco"><span class="fs-13 cor-cinza-600">{{ cartao.rotulo }}</span><span class="fs-24 fw-700 num-tabular-nums" style="color:{{ cartao.cor }}">{{ cartao.valor }}</span><span class="fs-12 cor-cinza-600">{{ cartao.nota }}</span></div>
     </sc-for>
@@ -163,6 +163,8 @@ class Component extends DCLogic {
       memoria = this.props.memoria;
     const { competencia, linhas, horas, pendencias, editavel, cicloAtual, devolvido, fimDoCiclo } = contexto.relatorio;
     const situacaoDoCiclo = contexto.relatorioDoCiclo;
+    const comAtividades = contexto.comAtividades !== false,
+      aba = comAtividades ? memoria.aba : 'horas';
     const filtradas = linhas.filter(linha => !memoria.turma || linha.turma === memoria.turma);
     const grupos = GRUPOS.map(([situacao, id, titulo, cor, coluna]) => {
       const pendente = situacao === 'Pendente';
@@ -241,6 +243,7 @@ class Component extends DCLogic {
       cancelarReenvio: () => this.lembrar({ confirmando: false }),
       ocupado: contexto.carregandoRelatorio,
       opacidade: contexto.carregandoRelatorio ? 0.6 : 1,
+      colunasDosCartoes: comAtividades ? 'colunas-repeat-4-minmax-0-1fr' : 'colunas-repeat-2-minmax-0-1fr',
       cartoes: [
         {
           rotulo: 'Horas válidas',
@@ -254,12 +257,14 @@ class Component extends DCLogic {
         },
         {
           rotulo: 'Atividades realizadas',
+          daGrade: true,
           valor: String(realizadas),
           nota: 'de ' + previstas + ' previstas na grade',
           cor: 'var(--texto-ciano-850)'
         },
         {
           rotulo: 'Não realizadas',
+          daGrade: true,
           valor: String(naoRealizadas),
           nota: naoRealizadas ? 'com motivo registrado' : 'nenhuma no ciclo',
           cor: 'var(--texto-ciano-850)'
@@ -270,7 +275,7 @@ class Component extends DCLogic {
           nota: pendencias.length ? 'veja a lista abaixo' : 'tudo em dia',
           cor: pendencias.length ? 'var(--texto-ambar-660)' : 'var(--texto-verde-760)'
         }
-      ],
+      ].filter(cartao => comAtividades || !cartao.daGrade),
       temPendencias: pendencias.length > 0,
       pendencias: [
         ...pendencias.filter(pendencia => !pendencia.semRegistro),
@@ -290,16 +295,18 @@ class Component extends DCLogic {
       abas: [
         ['aulas', 'Atividades · ' + previstas],
         ['horas', 'Horas na escola · ' + horas.length]
-      ].map(([chave, rotulo]) => ({
-        rotulo,
-        atual: memoria.aba === chave ? 'true' : 'false',
-        abrir: () => this.lembrar({ aba: chave }),
-        classe: memoria.aba === chave ? 'fundo-branco' : 'fundo-transparent',
-        fundo: memoria.aba === chave ? 'var(--fundo-branco)' : 'transparent',
-        cor: memoria.aba === chave ? 'var(--texto-ciano-850)' : 'var(--texto-cinza-600)'
-      })),
-      abaAtividades: memoria.aba === 'aulas',
-      abaHoras: memoria.aba === 'horas',
+      ]
+        .filter(([chave]) => comAtividades || chave === 'horas')
+        .map(([chave, rotulo]) => ({
+          rotulo,
+          atual: aba === chave ? 'true' : 'false',
+          abrir: () => this.lembrar({ aba: chave }),
+          classe: aba === chave ? 'fundo-branco' : 'fundo-transparent',
+          fundo: aba === chave ? 'var(--fundo-branco)' : 'transparent',
+          cor: aba === chave ? 'var(--texto-ciano-850)' : 'var(--texto-cinza-600)'
+        })),
+      abaAtividades: aba === 'aulas',
+      abaHoras: aba === 'horas',
       turma: memoria.turma,
       escolherTurma: evento => this.lembrar({ turma: evento.target.value }),
       turmas: [...new Set(linhas.map(linha => linha.turma))].sort(),
@@ -311,7 +318,7 @@ class Component extends DCLogic {
       horas,
       semHoras: horas.length === 0,
       exportar: () =>
-        memoria.aba === 'horas'
+        aba === 'horas'
           ? contexto.exportar(
               [
                 ['Data', 'Início → encerramento', 'Total', 'Válidas', 'Situação'],

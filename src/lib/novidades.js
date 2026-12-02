@@ -157,6 +157,13 @@ window.FSM_NOVIDADES =
           'Ao criar uma conta, você escolhe se o convite de primeiro acesso já sai por e-mail; a escolha é obrigatória.'
       },
       {
+        id: 27,
+        data: '2026-11-27',
+        perfis: ['oficineiro', 'gerente', 'coordenador', 'administrador'],
+        texto:
+          'Novo cargo Oficineiro, do tempo integral, com Presença na Escola e Relatório Geral. O de Inclusão Digital fica com Minecraft e Outro no tempo integral e ganha Eduminers na formação.'
+      },
+      {
         id: 29,
         data: '2026-12-01',
         perfis: ['analista', 'gerente'],
