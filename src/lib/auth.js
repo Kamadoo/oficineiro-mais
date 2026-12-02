@@ -1163,7 +1163,7 @@ window.FSM_AUTH =
       },
       escolas() {
         return chamar(
-          '/rest/v1/escolas?select=id,sigla,nome,latitude,longitude,raio_m,endereco,carteira_id,ativa&order=sigla',
+          '/rest/v1/escolas?select=id,sigla,nome,latitude,longitude,raio_m,endereco,carteira_id,ativa,comum_aos_analistas&order=sigla',
           { token: token() }
         );
       },

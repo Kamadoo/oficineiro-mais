@@ -1099,6 +1099,11 @@ class Component extends DCLogic {
       .filter(e => e.ativa !== false && e.carteira_id === carteira)
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     const idsDaCarteira = new Set(escolasDaCarteira.map(e => e.id));
+    const escolasDeRegistro = escolasDaCarteira.concat(
+      s.escolas
+        .filter(e => e.ativa !== false && e.comum_aos_analistas && e.carteira_id !== carteira)
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+    );
     const oficineiros = s.pessoas.filter(p => p.papel === 'oficineiro' && p.ativo !== false);
     const minhasVisitas = s.visitas.filter(v => v.analista_id === usuario);
     const agendaValida = s.agenda.filter(v => v.status !== 'cancelada');
@@ -1232,7 +1237,9 @@ class Component extends DCLogic {
       siglaDaEscola,
       nomeDaPessoa,
       escolasDaCarteira,
-      opcoesDeEscola: escolasDaCarteira.map(e => ({ valor: String(e.id), rotulo: e.nome })),
+      escolasDeRegistro,
+      opcoesDeEscola: escolasDeRegistro.map(e => ({ valor: String(e.id), rotulo: e.nome })),
+      opcoesDaCarteira: escolasDaCarteira.map(e => ({ valor: String(e.id), rotulo: e.nome })),
       oficineiros,
       grade: s.grade,
       turmas: s.turmas || [],

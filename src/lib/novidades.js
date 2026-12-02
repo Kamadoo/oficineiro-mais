@@ -162,6 +162,19 @@ window.FSM_NOVIDADES =
         perfis: ['oficineiro', 'gerente', 'coordenador', 'administrador'],
         texto:
           'Novo cargo Oficineiro, só com projeto tempo integral. O de Inclusão Digital fica com Minecraft e Outro no tempo integral e ganha Eduminers na formação de professores.'
+      },
+      {
+        id: 29,
+        data: '2026-12-01',
+        perfis: ['analista', 'gerente'],
+        texto: 'A SEMED aparece para todos os analistas na presença, no registro e no agendamento de visitas.'
+      },
+      {
+        id: 30,
+        data: '2026-12-01',
+        perfis: ['gerente'],
+        texto:
+          'No onboarding, as linhas de alunos da OS são importadas mesmo sem CPF; os demais cargos continuam exigindo CPF.'
       }
     ];
 
