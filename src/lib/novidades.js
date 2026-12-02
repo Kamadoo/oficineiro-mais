@@ -161,7 +161,7 @@ window.FSM_NOVIDADES =
         data: '2026-11-27',
         perfis: ['oficineiro', 'gerente', 'coordenador', 'administrador'],
         texto:
-          'Novo cargo Oficineiro, só com projeto tempo integral. O de Inclusão Digital fica com Minecraft e Outro no tempo integral e ganha Eduminers na formação de professores.'
+          'Novo cargo Oficineiro, do tempo integral, com Presença na Escola e Relatório Geral. O de Inclusão Digital fica com Minecraft e Outro no tempo integral e ganha Eduminers na formação.'
       },
       {
         id: 29,
