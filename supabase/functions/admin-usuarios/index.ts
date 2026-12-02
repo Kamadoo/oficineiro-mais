@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
         if (typeof pedido !== 'string' || !CARGOS.includes(pedido)) throw new ErroPublico(400, 'cargo inválido');
         cargo = pedido;
       }
-      if (papel === 'oficineiro' || papel === 'direcao') {
+      if (papel === 'direcao' || (papel === 'oficineiro' && cargo !== 'tempo_integral')) {
         const sigla = texto(corpo.escola_sigla, 'escola_sigla', 1, 8);
         const { data: esc } = await admin
           .from('escolas')

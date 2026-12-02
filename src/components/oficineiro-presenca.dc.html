@@ -36,6 +36,7 @@
           stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"></path><circle cx="12" cy="9"
           r="2.5"></circle></svg>{{ selo.texto }}</div></sc-if>
       </section>
+      <sc-if value="{{ porDia }}" hint-placeholder-val="{{ true }}">
       <div class="d-flex eixo-column gap-8">
         <button onClick="{{ marcar }}" disabled="{{ botao.desligado }}" aria-busy="{{ botao.ocupado }}" class="h-64 borda-0 raio-16 cor-branco fs-18 fw-800 d-flex alinha-center justifica-center gap-10 {{ botao.classe }}" style="background:{{ botao.fundo }};cursor:pointer">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
@@ -68,6 +69,52 @@
           </div>
         </sc-for>
       </section>
+      </sc-if>
+      <sc-if value="{{ integral.ativo }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ integral.escolhendo }}" hint-placeholder-val="{{ true }}"><section style="background:var(--fundo-branco)" class="borda-cinza-110 raio-20 p-16-18 d-flex eixo-column gap-10 fundo-branco">
+          <div class="d-flex justifica-space-between alinha-center gap-8 quebra-wrap">
+            <h2 id="int-escolas" class="m-0 fs-15 fw-700 cor-ciano-850">Em qual escola você está?</h2>
+            <button onClick="{{ integral.atualizar }}" disabled="{{ integral.procurando }}" class="min-h-36 borda-0 fundo-transparent p-0 cor-ciano-740 fs-13 fw-700 deco-underline botao-texto">{{ integral.atualizarTexto }}</button>
+          </div>
+          <span class="fs-13 cor-cinza-600">{{ integral.explicacao }}</span>
+          <sc-if value="{{ integral.temEscolas }}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-labelledby="int-escolas" class="d-flex eixo-column gap-8"><sc-for
+            list="{{ integral.escolas }}" as="opcao" hint-placeholder-count="2"><button role="radio" aria-checked="{{ opcao.marcado }}"
+            onClick="{{ opcao.escolher }}" class="min-h-44 raio-12 p-8-12 d-flex alinha-center justifica-space-between gap-10 fs-14 fw-600 texto-left {{ opcao.classe }}"
+            style="border:1.5px solid {{ opcao.borda }};background:{{ opcao.fundo }};color:{{ opcao.cor }}"><span class="min-w-0">{{ opcao.nome }}</span><span
+            class="fs-12 fw-600 flex-none">{{ opcao.distancia }}</span></button></sc-for></div></sc-if>
+        </section></sc-if>
+        <div class="d-flex eixo-column gap-8">
+          <button onClick="{{ integral.marcar }}" disabled="{{ integral.desligado }}" aria-busy="{{ botao.ocupado }}" class="h-64 borda-0 raio-16 cor-branco fs-18 fw-800 d-flex alinha-center justifica-center gap-10 {{ integral.classe }}" style="background:{{ integral.fundo }};cursor:pointer">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            {{ integral.rotulo }}
+          </button>
+          <sc-if value="{{ erro.tem }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" class="d-flex eixo-column gap-6 fundo-vermelho-50 raio-12 p-12-14 cor-vermelho-600 fs-13">
+              <b>{{ erro.titulo }}</b>
+              <span class="cor-ciano-850">{{ erro.texto }}</span>
+              <sc-if value="{{ erro.justificar }}" hint-placeholder-val="{{ true }}"><button onClick="{{ justificarForaDoRaio }}" class="alinha-si-flex-start min-h-36 borda-0 fundo-transparent p-0 cor-ciano-740 fs-13 fw-700 deco-underline botao-texto">Abrir justificativa "Registro fora do raio"</button></sc-if>
+            </div>
+          </sc-if>
+          <span class="fs-12 cor-cinza-600 texto-center">A presença é confirmada pela sua localização: a chegada e a saída só são aceitas dentro do raio da escola escolhida.</span>
+        </div>
+        <section style="background:var(--fundo-branco)" class="borda-cinza-110 raio-20 p-16-18 d-flex eixo-column gap-10 fundo-branco">
+          <div class="d-flex justifica-space-between alinha-baseline gap-8">
+            <h2 class="m-0 fs-15 fw-700 cor-ciano-850">Escolas de hoje</h2>
+            <span class="fs-12 cor-cinza-600 fw-600">{{ integral.total }} de 8h00 (máx.)</span>
+          </div>
+          <div class="h-8 raio-4 fundo-cinza-90"><div class="h-8 raio-4 largura-fundo" style="background:{{ integral.barraCor }};width:{{ integral.percentual }}%"></div></div>
+          <sc-if value="{{ integral.temAviso }}" hint-placeholder-val="{{ true }}"><span role="status" class="fs-13 fw-600" style="color:{{ integral.avisoCor }}">{{ integral.aviso }}</span></sc-if>
+          <sc-if value="{{ integral.semTrechos }}" hint-placeholder-val="{{ false }}"><span class="fs-13 cor-cinza-600">Nenhum registro ainda.</span></sc-if>
+          <sc-for list="{{ integral.trechos }}" as="trecho" hint-placeholder-count="2">
+            <div class="d-flex alinha-center gap-12 p-6-0 borda-t-cinza-110">
+              <span class="w-10 h-10 raio-5 flex-none largura-fundo" style="background:{{ trecho.cor }}"></span>
+              <span class="fs-14 fw-700 cresce-1 min-w-0 cor-ciano-850">{{ trecho.escola }}</span>
+              <span class="fs-14 fw-700 num-tabular-nums cor-ciano-850">{{ trecho.faixa }}</span>
+              <span class="fs-12 cor-cinza-600">{{ trecho.horas }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </sc-if>
     </sc-if>
 
     <sc-if value="{{ abaAtual.espelho }}" hint-placeholder-val="{{ false }}">
@@ -117,13 +164,23 @@
           class="min-h-40 raio-999 p-6-14 fs-13 fw-600 botao-opcao {{ tipo.classe }}"
           style="border:1.5px solid {{ tipo.borda }};background:{{ tipo.fundo }};color:{{ tipo.cor }}">{{ tipo.rotulo }}</button></sc-for></div></div>
         <label class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Data *</span><input type="date" value="{{ ajuste.data }}" max="{{ ajuste.dataMaxima }}" onChange="{{ ajuste.mudarData }}" class="h-44 borda-cinza-160 raio-10 p-0-12 fs-15 fundo-branco cor-ciano-850"></input></label>
+        <sc-if value="{{ ajuste.comEscola }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ ajuste.temTrechos }}" hint-placeholder-val="{{ false }}"><label class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Trecho do dia</span><select
+            style="background:var(--fundo-branco)" value="{{ ajuste.trecho }}" onChange="{{ ajuste.mudarTrecho }}"
+            class="h-44 borda-cinza-160 raio-10 p-0-12 fs-15 fundo-branco cor-ciano-850"><option value="">Novo trecho</option><sc-for
+            list="{{ ajuste.trechos }}" as="opcao" hint-placeholder-count="2"><option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option></sc-for></select></label></sc-if>
+          <label class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Escola *</span><select
+            style="background:var(--fundo-branco)" value="{{ ajuste.escola }}" onChange="{{ ajuste.mudarEscola }}"
+            class="h-44 borda-cinza-160 raio-10 p-0-12 fs-15 fundo-branco cor-ciano-850"><option value="">Escolha a escola</option><sc-for
+            list="{{ ajuste.escolas }}" as="opcao" hint-placeholder-count="3"><option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option></sc-for></select></label>
+        </sc-if>
         <sc-if value="{{ ajuste.comHorarios }}" hint-placeholder-val="{{ true }}">
           <div class="d-grid colunas-1fr-1fr gap-10"><sc-for list="{{ horariosDoAjuste }}" as="horario"
             hint-placeholder-count="4"><label class="d-flex eixo-column gap-6"><span
             class="fs-12 cor-cinza-600 fw-600">{{ horario.rotulo }}</span><input type="time" value="{{ horario.valor }}"
             onChange="{{ horario.mudar }}"
             class="h-44 borda-cinza-160 raio-10 p-0-12 fs-15 fundo-branco cor-ciano-850"></input></label></sc-for></div>
-          <span class="fs-12 cor-cinza-600">Horário livre: o total do dia não pode passar de 8h, sem contar o almoço.</span>
+          <span class="fs-12 cor-cinza-600">{{ ajuste.ajuda }}</span>
         </sc-if>
         <label class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Motivo *</span><textarea value="{{ ajuste.motivo }}" onChange="{{ ajuste.mudarMotivo }}" maxlength="1000" rows="3" class="borda-cinza-160 raio-10 p-10-12 fs-15 fonte-inherit redim-vertical fundo-branco cor-ciano-850"></textarea></label>
         <sc-if value="{{ ajuste.temErro }}" hint-placeholder-val="{{ false }}"><span role="alert" class="fs-13 fw-600 cor-vermelho-600">{{ ajuste.erro }}</span></sc-if>
@@ -183,10 +240,32 @@ const HORARIOS_DO_AJUSTE = [
   ['retornoAlmoco', 'Volta almoço'],
   ['saida', 'Saída']
 ];
+const HORARIOS_DO_TRECHO = [
+  ['entrada', 'Chegada'],
+  ['saida', 'Saída']
+];
+const horaCurta = instante => (instante ? horaDeBrasilia(instante).slice(0, 5) : '');
 const horaDoRelogio = desvio =>
   new Date(Date.now() + (desvio || 0)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false });
 const carregarLeaflet = () =>
   window.FSM_MAPA.carregarLeaflet('../vendor/leaflet/leaflet-1.9.4.css', '../vendor/leaflet/leaflet-1.9.4.js');
+const posicaoDaEscolha = (proximas, escolhida) => {
+  const escola = (proximas || []).find(item => item.escola_id === escolhida);
+  if (!escola) return null;
+  return escola.dentro
+    ? {
+        tem: true,
+        texto: 'Dentro do raio da escola · ' + escola.distancia_m + ' m',
+        fundo: 'var(--fundo-verde-80)',
+        cor: 'var(--texto-verde-760)'
+      }
+    : {
+        tem: true,
+        texto: 'Fora do raio da escola · ' + escola.distancia_m + ' m',
+        fundo: 'var(--fundo-vermelho-50)',
+        cor: 'var(--texto-vermelho-600)'
+      };
+};
 class Component extends DCLogic {
   componentDidMount() {
     this.relogio = setInterval(() => {
@@ -316,6 +395,121 @@ class Component extends DCLogic {
     return evento =>
       this.lembrar({ ajuste: { ...this.props.memoria.ajuste, [campo]: evento.target.value, erro: '', ok: false } });
   }
+  trechosDoDia(data) {
+    const espelho = this.props.contexto.espelho,
+      dia = ((espelho && espelho.dias) || []).find(item => item.data === data);
+    return (dia && dia.trechos) || [];
+  }
+  escolherTrecho(evento) {
+    const valor = evento.target.value,
+      ajuste = this.props.memoria.ajuste,
+      trecho = this.trechosDoDia(ajuste.data).find(item => String(item.id) === valor);
+    this.lembrar({
+      ajuste: {
+        ...ajuste,
+        trecho: valor,
+        escola: trecho ? String(trecho.escola_id) : ajuste.escola,
+        entrada: trecho ? horaCurta(trecho.chegada) : ajuste.entrada,
+        saida: trecho ? horaCurta(trecho.saida) : ajuste.saida,
+        erro: '',
+        ok: false
+      }
+    });
+  }
+  valoresDoIntegral(contexto, agora) {
+    const dia = contexto.diaIntegral || {},
+      limite = dia.limite_min || 480,
+      aberto = dia.aberto || null,
+      proximas = contexto.escolasProximas,
+      escolhida = contexto.escolaEscolhida,
+      pendentes = dia.pendentes || [];
+    const trechos = (dia.trechos || []).map(trecho => ({
+      ...trecho,
+      minutos: trecho.saida ? trecho.minutos : Math.max(0, Math.round((agora - new Date(trecho.chegada)) / 60000))
+    }));
+    const total = trechos.reduce((soma, trecho) => soma + (trecho.minutos || 0), 0);
+    const restante = Math.max(0, limite - total);
+    const pertoDoLimite = trechos.length > 0 && restante <= 30;
+    const proxima = pendentes.length
+      ? pendentes[pendentes.length - 1].tipo === 'chegada'
+        ? 'saida'
+        : 'chegada'
+      : dia.proxima || 'chegada';
+    const saindo = proxima === 'saida';
+    const escolaAberta = aberto ? aberto.escola : pendentes.length && saindo ? 'Escola informada sem internet' : '';
+    const lista = (proximas || []).map(escola => ({
+      nome: escola.nome,
+      distancia: (escola.dentro ? 'No raio · ' : 'Fora do raio · ') + escola.distancia_m + ' m',
+      marcado: escola.escola_id === escolhida ? 'true' : 'false',
+      ...contexto.opcao(escola.escola_id === escolhida),
+      escolher: () => contexto.escolherEscola(escola.escola_id)
+    }));
+    const dentro = (proximas || []).filter(escola => escola.dentro);
+    let aviso = '';
+    if (total >= limite) aviso = 'Você atingiu o limite de 8h. Registre sua saída.';
+    else if (saindo)
+      aviso = 'Na escola ' + escolaAberta + '. Você ainda pode trabalhar ' + duracao(restante) + ' hoje.';
+    else if (trechos.length)
+      aviso = 'O intervalo entre as escolas não conta. Você ainda pode trabalhar ' + duracao(restante) + ' hoje.';
+    if (pendentes.length)
+      aviso =
+        (aviso ? aviso + ' ' : '') +
+        (pendentes.length === 1
+          ? '1 marcação sem internet aguardando envio.'
+          : pendentes.length + ' marcações sem internet aguardando envio.');
+    const bloqueado = !contexto.diaIntegral || contexto.marcandoPresenca || dia.outra_forma;
+    return {
+      escolaTexto: saindo
+        ? escolaAberta
+        : ((proximas || []).find(escola => escola.escola_id === escolhida) || {}).nome || 'Escolha a escola abaixo',
+      integral: {
+        ativo: true,
+        escolhendo: !saindo,
+        procurando: contexto.procurandoEscolas,
+        atualizar: () => contexto.procurarEscolas(),
+        atualizarTexto: contexto.procurandoEscolas ? 'Localizando…' : 'Atualizar localização',
+        explicacao: dia.outra_forma
+          ? 'A presença de hoje foi registrada de outra forma. Peça o ajuste pela aba Justificativas.'
+          : proximas == null
+            ? 'Buscando as escolas perto de você…'
+            : !proximas.length
+              ? 'Não foi possível encontrar escolas perto de você. Libere a localização e tente de novo perto da escola.'
+              : dentro.length > 1
+                ? 'Você está no raio de mais de uma escola. Escolha em qual chegou.'
+                : dentro.length === 1
+                  ? 'Confirme a escola sugerida pela sua localização.'
+                  : 'Nenhuma escola tem você dentro do raio agora. Aproxime-se da escola e atualize a localização.',
+        temEscolas: lista.length > 0,
+        escolas: lista,
+        rotulo: contexto.marcandoPresenca ? 'Registrando…' : saindo ? 'Saí da escola' : 'Cheguei na escola',
+        desligado: bloqueado,
+        classe: bloqueado || saindo ? '' : 'fundo-ciano-660',
+        fundo: bloqueado
+          ? 'var(--destaque-cinza-600)'
+          : saindo
+            ? 'var(--destaque-ciano-850)'
+            : 'var(--destaque-ciano-660)',
+        marcar: () => contexto.marcarTrecho(proxima),
+        total: duracao(total),
+        percentual: Math.min(100, Math.round((total / limite) * 100)),
+        barraCor: pertoDoLimite ? 'var(--texto-vermelho-600)' : 'var(--texto-ciano-660)',
+        avisoCor: pertoDoLimite ? 'var(--texto-vermelho-600)' : 'var(--texto-cinza-600)',
+        aviso,
+        temAviso: !!aviso,
+        semTrechos: !trechos.length,
+        trechos: trechos.map(trecho => ({
+          escola: trecho.escola,
+          faixa: horaCurta(trecho.chegada) + '–' + (trecho.saida ? horaCurta(trecho.saida) : '…'),
+          horas: trecho.saida ? duracao(trecho.minutos) : 'Na escola',
+          cor: trecho.saida ? 'var(--texto-ciano-850)' : 'var(--texto-ciano-660)'
+        }))
+      },
+      selo:
+        !saindo && posicaoDaEscolha(proximas, escolhida)
+          ? posicaoDaEscolha(proximas, escolhida)
+          : { tem: false, texto: '', fundo: 'transparent', cor: 'var(--texto-ciano-850)' }
+    };
+  }
   renderVals() {
     const contexto = this.props.contexto,
       memoria = this.props.memoria;
@@ -382,14 +576,17 @@ class Component extends DCLogic {
     const assinadoEm = espelho && espelho.assinado_em;
 
     const ajuste = memoria.ajuste;
-    return {
+    const integral = !!contexto.integral,
+      doIntegral = integral ? this.valoresDoIntegral(contexto, agora) : null,
+      trechosDoAjuste = integral ? this.trechosDoDia(ajuste.data) : [];
+    const valores = {
       abas: Object.keys(ABAS).map(abaDe),
       abaAtual: {
         registrar: memoria.aba === 'registrar',
         espelho: memoria.aba === 'espelho',
         justificativas: memoria.aba === 'justificativas'
       },
-      temMapa: escola && escola.latitude != null && escola.longitude != null && !!escola.raio,
+      temMapa: !integral && escola && escola.latitude != null && escola.longitude != null && !!escola.raio,
       mapaAria: 'Mapa da escola com o raio de presença' + (posicao ? ' e a sua localização' : ''),
       saudacao: 'Olá' + (contexto.nomeDoUsuario ? ', ' + contexto.nomeDoUsuario.split(' ')[0] : ''),
       dataTexto: dataTexto.charAt(0).toUpperCase() + dataTexto.slice(1),
@@ -489,12 +686,18 @@ class Component extends DCLogic {
         const situacao = SITUACAO_DO_DIA[dia.situacao] || SITUACAO_DO_DIA.pendente;
         const faixa = (inicio, fim) =>
           inicio ? horaDeBrasilia(inicio) + '–' + (fim ? horaDeBrasilia(fim) : '--:--') : '';
-        const horarios = dia.saida_almoco
-          ? faixa(dia.entrada, dia.saida_almoco) + ' · ' + faixa(dia.retorno_almoco, dia.saida)
-          : faixa(dia.entrada, dia.saida);
+        const trechos = dia.trechos || [];
+        const horarios = trechos.length
+          ? trechos
+              .map(trecho => (trecho.sigla || trecho.escola) + ' ' + faixa(trecho.chegada, trecho.saida))
+              .join(' · ')
+          : dia.saida_almoco
+            ? faixa(dia.entrada, dia.saida_almoco) + ' · ' + faixa(dia.retorno_almoco, dia.saida)
+            : faixa(dia.entrada, dia.saida);
         let observacao = '';
         if (dia.situacao === 'acima_8h') observacao = dia.nao_contabilizado_min + ' min não contabilizados';
-        else if (dia.situacao === 'regular' && !dia.saida_almoco) observacao = 'Sem almoço (jornada curta)';
+        else if (dia.situacao === 'regular' && !dia.saida_almoco && !trechos.length)
+          observacao = 'Sem almoço (jornada curta)';
         else if (dia.situacao === 'pendente')
           observacao = !dia.saida ? 'Saída não registrada' : 'Volta do almoço não registrada';
         if (dia.ajuste) observacao = (observacao ? observacao + ' · ' : '') + AJUSTE_NO_ESPELHO[dia.ajuste];
@@ -522,17 +725,38 @@ class Component extends DCLogic {
       solicitarAjuste: () => contexto.abrirAjuste('esquecimento'),
       assinarEspelho: () => contexto.assinarEspelho(),
 
-      tiposDeAjuste: Object.keys(TIPOS_DE_AJUSTE).map(chave => ({
-        rotulo: TIPOS_DE_AJUSTE[chave],
-        marcado: ajuste.tipo === chave ? 'true' : 'false',
-        ...contexto.opcao(ajuste.tipo === chave),
-        escolher: () => this.lembrar({ ajuste: { ...this.props.memoria.ajuste, tipo: chave, erro: '', ok: false } })
-      })),
+      tiposDeAjuste: Object.keys(TIPOS_DE_AJUSTE)
+        .filter(chave => !integral || chave !== 'almoco')
+        .map(chave => ({
+          rotulo: TIPOS_DE_AJUSTE[chave],
+          marcado: ajuste.tipo === chave ? 'true' : 'false',
+          ...contexto.opcao(ajuste.tipo === chave),
+          escolher: () => this.lembrar({ ajuste: { ...this.props.memoria.ajuste, tipo: chave, erro: '', ok: false } })
+        })),
       ajuste: {
         data: ajuste.data,
         dataMaxima: iso(new Date()),
         mudarData: this.mudarAjuste('data'),
         comHorarios: ajuste.tipo !== 'falta',
+        comEscola: integral && ajuste.tipo !== 'falta',
+        temTrechos: trechosDoAjuste.length > 0,
+        trecho: ajuste.trecho || '',
+        mudarTrecho: evento => this.escolherTrecho(evento),
+        trechos: trechosDoAjuste.map(trecho => ({
+          valor: String(trecho.id),
+          rotulo:
+            (trecho.sigla || trecho.escola) +
+            ' ' +
+            horaCurta(trecho.chegada) +
+            '–' +
+            (trecho.saida ? horaCurta(trecho.saida) : 'sem saída')
+        })),
+        escola: ajuste.escola || '',
+        mudarEscola: this.mudarAjuste('escola'),
+        escolas: (contexto.escolasDaRede || []).map(item => ({ valor: String(item.id), rotulo: item.nome })),
+        ajuda: integral
+          ? 'Informe a chegada e a saída do trecho. O total do dia não pode passar de 8h.'
+          : 'Horário livre: o total do dia não pode passar de 8h, sem contar o almoço.',
         motivo: ajuste.motivo,
         mudarMotivo: this.mudarAjuste('motivo'),
         temErro: !!ajuste.erro,
@@ -540,7 +764,7 @@ class Component extends DCLogic {
         enviado: !!ajuste.ok,
         enviando: !!ajuste.enviando
       },
-      horariosDoAjuste: HORARIOS_DO_AJUSTE.map(([campo, rotulo]) => ({
+      horariosDoAjuste: (integral ? HORARIOS_DO_TRECHO : HORARIOS_DO_AJUSTE).map(([campo, rotulo]) => ({
         rotulo,
         valor: ajuste[campo],
         mudar: this.mudarAjuste(campo)
@@ -561,6 +785,13 @@ class Component extends DCLogic {
         };
       })
     };
+    valores.porDia = !integral;
+    valores.integral = doIntegral ? doIntegral.integral : { ativo: false };
+    if (doIntegral) {
+      valores.escola = doIntegral.escolaTexto;
+      valores.selo = doIntegral.selo;
+    }
+    return valores;
   }
 }
 </script>

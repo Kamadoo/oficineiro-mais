@@ -375,10 +375,17 @@ const PROXIMA_MARCACAO = {
   retorno_almoco: 'saida',
   saida: null
 };
+const ROTULO_DO_TRECHO = {
+  chegada: 'Chegada na escola',
+  saida: 'Saída da escola'
+};
+const rotuloDaFila = item => (item.trecho ? ROTULO_DO_TRECHO[item.tipo] : ROTULO_DA_MARCACAO[item.tipo]) || 'Marcação';
 const CHAVE_DA_FILA_DE_PRESENCA = 'fsm_presenca_pendente';
 const ajusteVazio = () => ({
   tipo: '',
   data: '',
+  escola: '',
+  trecho: '',
   entrada: '',
   saidaAlmoco: '',
   retornoAlmoco: '',
@@ -585,6 +592,11 @@ class Component extends DCLogic {
     escola: { id: null, sigla: '', nome: '', latitude: null, longitude: null, raio: null },
     nomeDoUsuario: '',
     cargo: 'inclusao_digital',
+    diaIntegral: null,
+    escolasProximas: null,
+    escolaEscolhida: null,
+    escolasDaRede: [],
+    procurandoEscolas: false,
     documentoAberto: false,
     observacoes: {},
     contratada: null,
@@ -910,7 +922,7 @@ class Component extends DCLogic {
     this.setState({ carregandoRelatorio: true });
     try {
       const [presencas, registros, situacao, espelho] = await Promise.all([
-        A.presencasPeriodo(inicio, fim),
+        A.presencasPeriodo(inicio, fim, this.ehIntegral()),
         A.registrosPeriodo(inicio, fim),
         A.relatorioDoMes(ciclo),
         A.meuEspelho(ciclo).catch(() => null)
@@ -1038,6 +1050,198 @@ class Component extends DCLogic {
   }
   cargo() {
     return CARGOS[this.state.cargo] || CARGOS.inclusao_digital;
+  }
+  ehIntegral() {
+    return this.state.cargo === 'tempo_integral';
+  }
+  siglaDaEscola(id) {
+    const escola = (this.state.escolasDaRede || []).find(item => item.id === id);
+    return escola ? escola.sigla : 'Escola';
+  }
+  nomeDaEscola(id) {
+    const escola = (this.state.escolasDaRede || []).find(item => item.id === id);
+    return escola ? escola.nome : 'Escola';
+  }
+  escolasDoCiclo() {
+    const ids = [];
+    (this.state.presencasDoCiclo || []).forEach(presenca =>
+      (presenca.trechos || []).forEach(trecho => {
+        if (!ids.includes(trecho.escola_id)) ids.push(trecho.escola_id);
+      })
+    );
+    return ids.map(id => this.nomeDaEscola(id));
+  }
+  async carregarEscolasDaRede() {
+    try {
+      const escolas = (await window.FSM_AUTH.escolas()) || [];
+      this.setState({
+        escolasDaRede: escolas
+          .filter(escola => escola.ativa !== false && !escola.comum_aos_analistas)
+          .map(escola => ({ id: escola.id, sigla: escola.sigla, nome: escola.nome }))
+      });
+    } catch (x) {}
+  }
+  async carregarDiaIntegral() {
+    try {
+      const dia = await window.FSM_AUTH.meuDiaIntegral();
+      const pendentes = this.filaDePresenca().filter(item => item.trecho);
+      this.setState({ diaIntegral: { ...dia, pendentes }, desvioDoRelogio: Date.parse(dia.agora) - Date.now() });
+      this.procurarEscolas();
+    } catch (x) {
+      this.avisar((x && x.message) || 'Não foi possível carregar a presença de hoje');
+    }
+  }
+  async procurarEscolas() {
+    if (this.state.procurandoEscolas) return;
+    this.setState({ procurandoEscolas: true });
+    try {
+      const coordenadas = (await this.localizar()).coords;
+      const aberto = this.state.diaIntegral && this.state.diaIntegral.aberto;
+      const proximas = navigator.onLine
+        ? (await window.FSM_AUTH.escolasProximas(coordenadas.latitude, coordenadas.longitude, coordenadas.accuracy)) ||
+          []
+        : [];
+      const dentro = proximas.filter(escola => escola.dentro);
+      const atual = this.state.escolaEscolhida;
+      const escolhida = aberto
+        ? aberto.escola_id
+        : dentro.some(escola => escola.escola_id === atual)
+          ? atual
+          : dentro.length === 1
+            ? dentro[0].escola_id
+            : null;
+      this.setState({
+        escolasProximas: proximas,
+        escolaEscolhida: escolhida,
+        posicao: {
+          latitude: coordenadas.latitude,
+          longitude: coordenadas.longitude,
+          precisao: coordenadas.accuracy || 0
+        }
+      });
+    } catch (x) {
+      this.setState({ escolasProximas: [], posicao: null });
+    } finally {
+      this.setState({ procurandoEscolas: false });
+    }
+  }
+  guardarTrechoSemInternet(tipo, escola, coordenadas) {
+    const eu = window.FSM_AUTH.meuId();
+    const quando = new Date(Date.now() + (this.state.desvioDoRelogio || 0)).toISOString();
+    const item = {
+      usuario: eu,
+      trecho: true,
+      tipo,
+      escola,
+      lat: coordenadas.latitude,
+      lng: coordenadas.longitude,
+      precisao: coordenadas.accuracy,
+      quando
+    };
+    if (!eu || !this.gravarFilaDePresenca(this.filaDePresenca().concat([item]))) {
+      this.setState({
+        erroDaPresenca: {
+          titulo: 'Registro não enviado',
+          texto: 'Sem internet e sem espaço para guardar a marcação neste aparelho. Tente de novo com conexão.',
+          justificar: true
+        }
+      });
+      return;
+    }
+    this.setState(s => ({
+      diaIntegral: { ...(s.diaIntegral || {}), pendentes: this.filaDePresenca().filter(fila => fila.trecho) }
+    }));
+    this.avisar(
+      ROTULO_DO_TRECHO[tipo] + ' guardada às ' + horaDeBrasilia(quando) + ' · será enviada quando a conexão voltar'
+    );
+  }
+  async marcarTrecho(tipo) {
+    if (this.state.marcandoPresenca) return;
+    const dia = this.state.diaIntegral || {},
+      escola = tipo === 'saida' ? dia.aberto && dia.aberto.escola_id : this.state.escolaEscolhida;
+    if (tipo === 'chegada' && !escola) {
+      this.setState({
+        erroDaPresenca: {
+          titulo: 'Escolha a escola',
+          texto: 'Confirme em qual escola você chegou. Se ela não aparecer, atualize a localização perto da escola.',
+          justificar: false
+        }
+      });
+      return;
+    }
+    this.setState({ marcandoPresenca: true, erroDaPresenca: null });
+    let posicao;
+    try {
+      posicao = await this.localizar();
+    } catch (falha) {
+      this.setState({
+        marcandoPresenca: false,
+        erroDaPresenca:
+          falha && falha.code === 1
+            ? {
+                titulo: 'Localização bloqueada',
+                texto:
+                  'Libere a localização para este site. No Chrome (Android): toque no cadeado ao lado do endereço › Permissões › Localização › Permitir. No Safari (iPhone): Ajustes › Safari › Localização › Permitir.',
+                justificar: true
+              }
+            : {
+                titulo: 'Não foi possível obter sua localização',
+                texto: 'Tente de novo perto de uma janela ou ao ar livre. Dentro de prédios o GPS costuma piorar.',
+                justificar: true
+              }
+      });
+      return;
+    }
+    if (!navigator.onLine) {
+      this.guardarTrechoSemInternet(tipo, escola, posicao.coords);
+      this.setState({ marcandoPresenca: false });
+      return;
+    }
+    try {
+      const coordenadas = posicao.coords;
+      const resposta = await window.FSM_AUTH.marcarTrecho(
+        tipo,
+        escola,
+        coordenadas.latitude,
+        coordenadas.longitude,
+        coordenadas.accuracy
+      );
+      if (!resposta.aceita) {
+        const imprecisa = resposta.motivo === 'Localização imprecisa';
+        this.setState({
+          erroDaPresenca: {
+            titulo: imprecisa ? 'Localização imprecisa' : 'Registro não aceito: ' + resposta.motivo.toLowerCase(),
+            texto: imprecisa
+              ? 'A precisão do GPS está em ±' +
+                resposta.precisao_m +
+                ' m. Tente de novo perto de uma janela ou ao ar livre.'
+              : resposta.distancia_m != null
+                ? 'Você está a ' +
+                  resposta.distancia_m +
+                  ' m da escola, e o raio aceito é de ' +
+                  resposta.raio_m +
+                  ' m.'
+                : 'A presença não foi gravada.',
+            justificar: true
+          }
+        });
+      } else this.avisar(ROTULO_DO_TRECHO[tipo] + ' registrada às ' + horaDeBrasilia(resposta.em));
+      await this.carregarDiaIntegral();
+    } catch (x) {
+      if (/Sem conexão/.test((x && x.message) || '')) {
+        this.guardarTrechoSemInternet(tipo, escola, posicao.coords);
+        return;
+      }
+      this.setState({
+        erroDaPresenca: {
+          titulo: 'Registro não enviado',
+          texto: (x && x.message) || 'Tente de novo.',
+          justificar: false
+        }
+      });
+    } finally {
+      this.setState({ marcandoPresenca: false });
+    }
   }
   semanaEditavel(semana) {
     return semana >= segundaDe(new Date());
@@ -1388,15 +1592,19 @@ class Component extends DCLogic {
         A.meuCiclo ? A.meuCiclo() : 'dia21'
       ]);
       Base.definirCiclo(ciclo);
-      if (!daEscola) return this.avisar('Sua conta ainda não está ligada a uma escola. Procure o coordenador.');
-      const escola = {
-        id: daEscola.id,
-        sigla: daEscola.sigla,
-        nome: daEscola.nome,
-        latitude: daEscola.latitude,
-        longitude: daEscola.longitude,
-        raio: daEscola.raio_m
-      };
+      const integral = !!acesso && acesso.cargo === 'tempo_integral';
+      if (!daEscola && !integral)
+        return this.avisar('Sua conta ainda não está ligada a uma escola. Procure o coordenador.');
+      const escola = daEscola
+        ? {
+            id: daEscola.id,
+            sigla: daEscola.sigla,
+            nome: daEscola.nome,
+            latitude: daEscola.latitude,
+            longitude: daEscola.longitude,
+            raio: daEscola.raio_m
+          }
+        : { ...this.state.escola };
       this.setState(
         {
           carregado: true,
@@ -1409,6 +1617,10 @@ class Component extends DCLogic {
           this.carregarEspelho();
           this.carregarAjustes();
           this.carregarRelatorio();
+          if (integral) {
+            this.carregarEscolasDaRede();
+            return;
+          }
           this.carregarMudancaDeEscola();
           if (!this.cargo().comAtividades) return;
           this.carregarTurmas();
@@ -1450,7 +1662,7 @@ class Component extends DCLogic {
     }
   }
   comFilaDePresenca(presenca) {
-    const fila = this.filaDePresenca();
+    const fila = this.filaDePresenca().filter(item => !item.trecho);
     if (!presenca || !fila.length) return presenca;
     let proxima = presenca.proxima;
     const marcacoes = (presenca.marcacoes || []).slice();
@@ -1502,17 +1714,13 @@ class Component extends DCLogic {
     try {
       for (const item of fila) {
         try {
-          const resposta = await window.FSM_AUTH.marcarPresenca(
-            item.tipo,
-            item.lat,
-            item.lng,
-            item.precisao,
-            item.quando
-          );
+          const resposta = item.trecho
+            ? await window.FSM_AUTH.marcarTrecho(item.tipo, item.escola, item.lat, item.lng, item.precisao, item.quando)
+            : await window.FSM_AUTH.marcarPresenca(item.tipo, item.lat, item.lng, item.precisao, item.quando);
           mensagens.push(
             resposta && resposta.aceita
-              ? ROTULO_DA_MARCACAO[item.tipo] + ' de ' + horaDeBrasilia(item.quando) + ' enviada'
-              : ROTULO_DA_MARCACAO[item.tipo] +
+              ? rotuloDaFila(item) + ' de ' + horaDeBrasilia(item.quando) + ' enviada'
+              : rotuloDaFila(item) +
                   ' de ' +
                   horaDeBrasilia(item.quando) +
                   ' não aceita: ' +
@@ -1521,11 +1729,7 @@ class Component extends DCLogic {
         } catch (x) {
           if (!navigator.onLine || /Sem conexão/.test((x && x.message) || '')) break;
           mensagens.push(
-            ROTULO_DA_MARCACAO[item.tipo] +
-              ' de ' +
-              horaDeBrasilia(item.quando) +
-              ' não aceita: ' +
-              ((x && x.message) || 'erro')
+            rotuloDaFila(item) + ' de ' + horaDeBrasilia(item.quando) + ' não aceita: ' + ((x && x.message) || 'erro')
           );
         }
         restantes = restantes.slice(1);
@@ -1538,6 +1742,7 @@ class Component extends DCLogic {
     await this.carregarPresencaDeHoje();
   }
   async carregarPresencaDeHoje() {
+    if (this.ehIntegral()) return this.carregarDiaIntegral();
     try {
       const presenca = this.comFilaDePresenca(await window.FSM_AUTH.minhaPresencaHoje());
       this.setState({ presencaDeHoje: presenca, desvioDoRelogio: Date.parse(presenca.agora) - Date.now() });
@@ -1672,9 +1877,14 @@ class Component extends DCLogic {
     if (!ajuste.tipo) return recusar('Escolha o tipo de solicitação.');
     if (!ajuste.data) return recusar('Informe a data.');
     if (String(ajuste.motivo || '').trim().length < 5) return recusar('Explique o motivo da solicitação.');
+    if (this.ehIntegral() && ajuste.tipo !== 'falta') {
+      if (!ajuste.escola && !ajuste.trecho) return recusar('Escolha a escola do trecho.');
+      if (!ajuste.entrada || !ajuste.saida) return recusar('Informe a chegada e a saída do trecho.');
+    }
     this.lembrar('presenca', { ajuste: { ...ajuste, enviando: true, erro: '', ok: false } });
     try {
-      await window.FSM_AUTH.solicitarAjuste(ajuste);
+      if (this.ehIntegral()) await window.FSM_AUTH.solicitarAjusteTrecho(ajuste);
+      else await window.FSM_AUTH.solicitarAjuste(ajuste);
       this.lembrar('presenca', { ajuste: { ...ajusteVazio(), ok: true } });
       await this.carregarAjustes();
     } catch (x) {
@@ -1966,10 +2176,21 @@ class Component extends DCLogic {
               : ['var(--texto-verde-760)', 'var(--fundo-verde-80)'];
         const dia = dataDe(presenca.data),
           faixa =
-            Base.hm(inicio.getHours() * 60 + inicio.getMinutes()) +
-            ' → ' +
-            (fim ? Base.hm(fim.getHours() * 60 + fim.getMinutes()) : '—') +
-            faixaDaPausa(presenca);
+            presenca.trechos && presenca.trechos.length
+              ? presenca.trechos
+                  .map(
+                    trecho =>
+                      this.siglaDaEscola(trecho.escola_id) +
+                      ' ' +
+                      Base.hm(minutosDoInstante(trecho.chegada)) +
+                      ' → ' +
+                      (trecho.saida ? Base.hm(minutosDoInstante(trecho.saida)) : '—')
+                  )
+                  .join(' · ')
+              : Base.hm(inicio.getHours() * 60 + inicio.getMinutes()) +
+                ' → ' +
+                (fim ? Base.hm(fim.getHours() * 60 + fim.getMinutes()) : '—') +
+                faixaDaPausa(presenca);
         const acoes = pendente && presenca.data < hoje ? ['ajuste'] : [];
         return {
           presenca,
@@ -2099,6 +2320,7 @@ class Component extends DCLogic {
         hojeIso: hoje,
         pres: s.presencasDoCiclo,
         ajustes: s.ajustes,
+        nomeDaEscola: id => this.nomeDaEscola(id),
         comGrade: data =>
           ocorrencias.some(ocorrencia => ocorrencia.data === data && ocorrencia.daGrade && !ocorrencia.feriado)
       });
@@ -2143,7 +2365,7 @@ class Component extends DCLogic {
         nome: nome.toUpperCase(),
         documentoRotulo: contratada.tipo === 'CPF' ? 'CPF' : 'CNPJ',
         documento: contratada.documento || 'Não informado',
-        escola: (s.escola.nome || '—').toUpperCase(),
+        escola: ((this.ehIntegral() ? this.escolasDoCiclo().join(', ') : s.escola.nome) || '—').toUpperCase(),
         oficina: Object.keys(frequencia).sort((a, b) => frequencia[b] - frequencia[a])[0] || '—',
         assinaturas: [
           Base.docAssinatura(
@@ -2460,6 +2682,15 @@ class Component extends DCLogic {
       espelho: s.espelho,
       ajustes: s.ajustes || [],
       rotuloDaMarcacao: ROTULO_DA_MARCACAO,
+      integral: this.ehIntegral(),
+      diaIntegral: s.diaIntegral,
+      escolasProximas: s.escolasProximas,
+      escolaEscolhida: s.escolaEscolhida,
+      escolasDaRede: s.escolasDaRede || [],
+      procurandoEscolas: s.procurandoEscolas,
+      marcarTrecho: tipo => this.marcarTrecho(tipo),
+      escolherEscola: id => this.setState({ escolaEscolhida: id, erroDaPresenca: null }),
+      procurarEscolas: () => this.procurarEscolas(),
       carregandoGrade: s.carregandoGrade,
       envioDaGrade: s.envioDaGrade,
       enviandoGrade: s.enviandoGrade,
@@ -2919,7 +3150,7 @@ class Component extends DCLogic {
       sincronizadoTexto: 'hoje às ' + s.sincronizadoAs,
       comAtividades,
       perfilTitulo: s.carregado ? this.cargo().titulo : 'Oficineiro',
-      perfilLinha: (s.nomeDoUsuario ? s.nomeDoUsuario + ' · ' : '') + s.escola.sigla,
+      perfilLinha: [s.nomeDoUsuario, s.escola.sigla].filter(Boolean).join(' · '),
       escolaNome: s.escola.nome,
       contexto: this.contexto(relatorio, lembretesPendentes),
       memoriaPresenca: this.memoria.presenca,

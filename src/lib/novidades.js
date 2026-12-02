@@ -175,6 +175,13 @@ window.FSM_NOVIDADES =
         perfis: ['gerente'],
         texto:
           'No onboarding, as linhas de alunos da OS são importadas mesmo sem CPF; os demais cargos continuam exigindo CPF.'
+      },
+      {
+        id: 31,
+        data: '2026-12-02',
+        perfis: ['oficineiro', 'direcao', 'analista', 'coordenador', 'gerente'],
+        texto:
+          'O oficineiro de tempo integral pode atuar em mais de uma escola: marca a chegada e a saída em cada uma, e as horas aparecem por escola na presença e no relatório.'
       }
     ];
 
