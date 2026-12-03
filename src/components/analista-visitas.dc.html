@@ -90,6 +90,23 @@
         class="h-40 borda-cinza-160 raio-8 p-0-10 fs-14 fundo-branco"><option value="">Nenhuma em especial</option><sc-for
         list="{{ solucoes }}" as="opcao" hint-placeholder-count="4"><option
         value="{{ opcao }}">{{ opcao }}</option></sc-for></select></label>
+      <div class="d-flex eixo-column gap-8"><span id="rg-prof-rot" class="fs-12 cor-cinza-600 fw-600">Professores atendidos</span>
+        <sc-if value="{{ temProfessores }}" hint-placeholder-val="{{ false }}"><div role="group" aria-labelledby="rg-prof-rot"
+          class="d-flex eixo-column gap-8"><sc-for list="{{ professores }}" as="professor" hint-placeholder-count="1"><div
+          class="empilha-celular d-grid gap-8 alinha-center" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto"><input
+          id="{{ professor.id }}" list="rg-prof-lista" value="{{ professor.nome }}" onChange="{{ professor.escreverNome }}"
+          maxlength="120" aria-label="{{ professor.ariaNome }}" placeholder="Nome do professor" autocomplete="off"
+          class="h-40 borda-cinza-160 raio-8 p-0-12 fs-14"></input><input value="{{ professor.descricao }}"
+          onChange="{{ professor.escreverDescricao }}" maxlength="500" aria-label="{{ professor.ariaDescricao }}"
+          placeholder="O que foi tratado (opcional)" class="h-40 borda-cinza-160 raio-8 p-0-12 fs-14"></input><button
+          onClick="{{ professor.remover }}" aria-label="{{ professor.ariaRemover }}"
+          class="h-40 w-40 borda-cinza-160 fundo-branco raio-8 fs-16 fw-600 cor-ciano-850 botao-secundario">×</button></div></sc-for></div></sc-if>
+        <datalist id="rg-prof-lista"><sc-for list="{{ sugestoesDeProfessores }}" as="nome" hint-placeholder-count="2"><option
+          value="{{ nome }}"></option></sc-for></datalist>
+        <sc-if value="{{ podeAdicionarProfessor }}" hint-placeholder-val="{{ true }}"><button id="rg-prof-add" onClick="{{ adicionarProfessor }}"
+          class="alinha-si-flex-start h-36 borda-cinza-160 fundo-branco raio-8 p-0-12 fs-13 fw-600 cor-ciano-850 botao-secundario">+ Adicionar professor</button></sc-if>
+        <span class="fs-12 cor-cinza-600">{{ professoresNota }}</span>
+      </div>
       <div class="d-flex eixo-column gap-16 borda-t-cinza-70 pt-18">
         <label class="d-flex eixo-column gap-6"><span
           class="fs-16 fw-600 cor-ciano-850">Desenvolvimento da visita *</span><textarea id="rg-obs" rows="4"
@@ -179,6 +196,7 @@ const SOLUCOES = [
   'Oficineiro+',
   'Outra'
 ];
+const MAX_PROFESSORES = 30;
 const OCORRENCIAS = ['Sem ocorrência', 'Internet', 'Equipamento', 'Login/acesso', 'Plataforma instável', 'Outro'];
 const OBJETIVOS = {
   Sim: ['Sim', 'var(--texto-verde-700)', 'var(--fundo-verde-80)'],
@@ -306,6 +324,30 @@ class Component extends DCLogic {
       presenca ? 'Presença das ' + hmTs(presenca.inicio) + (presenca.fim ? ' às ' + hmTs(presenca.fim) : '') : ''
     ].filter(Boolean);
     const nomes = contexto.nomesDosParticipantes(registro.participantes);
+    const mudarProfessor = (indice, mudanca) =>
+      mudar({
+        professores: this.props.memoria.registro.professores.map((p, i) => (i === indice ? { ...p, ...mudanca } : p))
+      });
+    const professores = registro.professores.map((professor, indice) => {
+      const ordem = 'professor ' + (indice + 1) + (professor.nome.trim() ? ', ' + professor.nome.trim() : '');
+      return {
+        id: 'rg-prof-' + indice,
+        nome: professor.nome,
+        descricao: professor.descricao,
+        ariaNome: 'Nome do professor ' + (indice + 1),
+        ariaDescricao: 'O que foi tratado com o ' + ordem + ' (opcional)',
+        ariaRemover: 'Remover o ' + ordem,
+        escreverNome: e => mudarProfessor(indice, { nome: e.target.value }),
+        escreverDescricao: e => mudarProfessor(indice, { descricao: e.target.value }),
+        remover: () => {
+          const restantes = this.props.memoria.registro.professores.filter((_, i) => i !== indice);
+          this.props.memoria.focar = restantes.length
+            ? 'rg-prof-' + Math.min(indice, restantes.length - 1)
+            : 'rg-prof-add';
+          mudar({ professores: restantes });
+        }
+      };
+    });
     const detalhesDoTipo = ATENDIMENTOS[registro.tipo] || [];
 
     const meses = [-5, -4, -3, -2, -1, 0].map(k => mesIni(hoje, k));
@@ -444,6 +486,23 @@ class Component extends DCLogic {
             ? 'Oficineiro da escola preenchido automaticamente.'
             : 'Escolha o oficineiro que atende as turmas.',
       turmaAjuda: 'Escolha o ano e marque as turmas atendidas; dá para somar turmas de anos diferentes.',
+      professores,
+      temProfessores: professores.length > 0,
+      podeAdicionarProfessor: registro.professores.length < MAX_PROFESSORES,
+      adicionarProfessor: () => {
+        const atuais = this.props.memoria.registro.professores;
+        if (atuais.length >= MAX_PROFESSORES) return;
+        this.props.memoria.focar = 'rg-prof-' + atuais.length;
+        mudar({ professores: atuais.concat({ nome: '', descricao: '' }) });
+      },
+      sugestoesDeProfessores: contexto
+        .professoresDaEscola(registro.escola)
+        .filter(nome => !registro.professores.some(p => p.nome.trim().toLowerCase() === nome.toLowerCase())),
+      professoresNota: !registro.professores.length
+        ? 'Opcional. Registre os professores atendidos nesta visita e, se quiser, o que foi tratado com cada um.'
+        : registro.professores.length >= MAX_PROFESSORES
+          ? 'Limite de ' + MAX_PROFESSORES + ' professores por visita.'
+          : 'Ao digitar, aparecem os professores da escola na base de acessos; outro nome também pode ser digitado.',
       objetivos: ['Sim', 'Não'].map(objetivo => ({
         rotulo: objetivo,
         marcado: registro.objetivo === objetivo ? 'true' : 'false',
@@ -502,6 +561,7 @@ class Component extends DCLogic {
               'Participantes',
               'Turma atendida',
               'Oficineiro',
+              'Professores atendidos',
               'Solução',
               'Objetivo atingido',
               'Engajamento',
@@ -520,6 +580,7 @@ class Component extends DCLogic {
               visita.participantes || '',
               contexto.turmasDaVisita(visita),
               visita.oficineiro_id ? contexto.nomeDaPessoa(visita.oficineiro_id) : '',
+              contexto.professoresDaVisita(visita).join('\n'),
               visita.solucao || '',
               visita.objetivo || '',
               visita.engajamento || '',

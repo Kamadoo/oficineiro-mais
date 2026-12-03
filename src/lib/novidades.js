@@ -196,6 +196,13 @@ window.FSM_NOVIDADES =
         perfis: ['analista', 'gerente'],
         texto:
           'Na Jornada, um aviso aponta quem tem e-mail de aluno com outro perfil no B.I., para conferir antes de tratar; o perfil se corrige no cadastro do portal.'
+      },
+      {
+        id: 34,
+        data: '2026-12-03',
+        perfis: ['analista'],
+        texto:
+          'No registro da visita, dá para marcar os professores atendidos e, se quiser, o que foi tratado com cada um.'
       }
     ];
 
