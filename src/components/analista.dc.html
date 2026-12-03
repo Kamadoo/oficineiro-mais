@@ -383,6 +383,8 @@ class Component extends DCLogic {
       observacao: '',
       fora: false,
       saida: '',
+      saidaHora: '',
+      saidaMinuto: '',
       justificativa: ''
     },
     agenda: { semana: 0 },
@@ -751,7 +753,14 @@ class Component extends DCLogic {
           longitude
         );
         await this.carregarPresencas();
-        Object.assign(this.memoria.inicio, { fora: false, saida: '', justificativa: '', observacao: '' });
+        Object.assign(this.memoria.inicio, {
+          fora: false,
+          saida: '',
+          saidaHora: '',
+          saidaMinuto: '',
+          justificativa: '',
+          observacao: ''
+        });
         const encerrada = this.state.presencas.find(p => p.id === aberta.id) || aberta;
         this.setState({ presencaSalvando: false }, () => {
           this.abrirRegistro({ presenca: encerrada });
