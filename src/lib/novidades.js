@@ -182,6 +182,20 @@ window.FSM_NOVIDADES =
         perfis: ['oficineiro', 'direcao', 'analista', 'coordenador', 'gerente'],
         texto:
           'O oficineiro de tempo integral pode atuar em mais de uma escola: marca a chegada e a saída em cada uma, e as horas aparecem por escola na presença e no relatório.'
+      },
+      {
+        id: 32,
+        data: '2026-12-03',
+        perfis: ['analista', 'gerente'],
+        texto:
+          'Na Jornada, os nomes de escola que abrem detalhes ficam com cara de link, e a aba Usuários permite clicar no nome para marcar saída, transferência ou licença.'
+      },
+      {
+        id: 33,
+        data: '2026-12-03',
+        perfis: ['analista', 'gerente'],
+        texto:
+          'Na Jornada, um aviso aponta quem tem e-mail de aluno com outro perfil no B.I., para conferir antes de tratar; o perfil se corrige no cadastro do portal.'
       }
     ];
 
