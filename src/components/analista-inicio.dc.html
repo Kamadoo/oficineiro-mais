@@ -64,7 +64,7 @@
           <div class="fundo-cinza-20 raio-10 p-12-14 d-flex eixo-column gap-10">
             <span class="fs-14 fw-600">Encerrar fora da escola</span>
             <span class="fs-12 cor-cinza-750 texto-quebra-pretty">{{ textoFora }}</span>
-            <label class="d-flex eixo-column gap-6"><span class="fs-12 fw-600 cor-cinza-600 caixa-uppercase ls-0p04em">Horário em que saiu</span><input type="time" id="an-saida" value="{{ saida }}" onChange="{{ escreverSaida }}" class="h-44 borda-cinza-160 raio-8 p-0-12 fs-14"></input></label>
+            <div role="group" aria-labelledby="an-saida-rotulo" class="d-flex eixo-column gap-6"><span id="an-saida-rotulo" class="fs-12 fw-600 cor-cinza-600 caixa-uppercase ls-0p04em">Horário em que saiu</span><div class="d-flex alinha-center gap-6"><select id="an-saida" aria-label="Hora" value="{{ saidaHora }}" onChange="{{ escolherHora }}" class="h-44 borda-cinza-160 raio-8 p-0-12 fs-14 fundo-branco" style="background:var(--fundo-branco)"><option value="">Hora</option><sc-for list="{{ horas }}" as="opcao" hint-placeholder-count="5"><option value="{{ opcao }}">{{ opcao }}</option></sc-for></select><span class="fw-600">:</span><select aria-label="Minuto" value="{{ saidaMinuto }}" onChange="{{ escolherMinuto }}" class="h-44 borda-cinza-160 raio-8 p-0-12 fs-14 fundo-branco" style="background:var(--fundo-branco)"><option value="">Min</option><sc-for list="{{ minutos }}" as="opcao" hint-placeholder-count="5"><option value="{{ opcao }}">{{ opcao }}</option></sc-for></select></div></div>
             <label class="d-flex eixo-column gap-6"><span class="fs-12 fw-600 cor-cinza-600 caixa-uppercase ls-0p04em">Justificativa</span><textarea rows="2" id="an-justificativa" value="{{ justificativa }}" onChange="{{ escreverJustificativa }}" maxlength="300" placeholder="ex.: saí às pressas e esqueci de encerrar no celular" class="borda-cinza-160 raio-8 p-10-12 fs-14 redim-vertical"></textarea></label>
             <div class="d-flex quebra-wrap gap-10">
               <button onClick="{{ encerrarFora }}" disabled="{{ presencaSalvando }}" class="h-44 borda-0 raio-10 cor-branco fs-15 fw-600 p-0-16" style="background:var(--destaque-ciano-880)">{{ rotuloFora }}</button>
@@ -137,6 +137,9 @@ const distancia = (latitude1, longitude1, latitude2, longitude2) => {
 };
 const carregarLeaflet = () =>
   window.FSM_MAPA.carregarLeaflet('../vendor/leaflet/leaflet-1.9.4.css', '../vendor/leaflet/leaflet-1.9.4.js');
+const doisDigitos = n => String(n).padStart(2, '0');
+const HORAS_DE_SAIDA = Array.from({ length: 24 }, (_, n) => doisDigitos(n));
+const MINUTOS_DE_SAIDA = Array.from({ length: 12 }, (_, n) => doisDigitos(n * 5));
 class Component extends DCLogic {
   componentDidMount() {
     this.aoMudarVisibilidade = () => this.acompanhar();
@@ -154,6 +157,13 @@ class Component extends DCLogic {
     if (this.vigia != null && navigator.geolocation) navigator.geolocation.clearWatch(this.vigia);
     this.vigia = null;
     this.removerMapa();
+  }
+  escolherSaida(mudanca) {
+    const proxima = { ...this.props.memoria, ...mudanca };
+    this.lembrar({
+      ...mudanca,
+      saida: proxima.saidaHora && proxima.saidaMinuto ? proxima.saidaHora + ':' + proxima.saidaMinuto : ''
+    });
   }
   lembrar(mudanca) {
     Object.assign(this.props.memoria, mudanca);
@@ -536,15 +546,19 @@ class Component extends DCLogic {
       },
       formFora,
       podeCancelarFora: !deOutroDia,
-      fecharFora: () => this.lembrar({ fora: false, saida: '', justificativa: '' }),
+      fecharFora: () => this.lembrar({ fora: false, saida: '', saidaHora: '', saidaMinuto: '', justificativa: '' }),
       textoFora: presencaAberta
         ? (deOutroDia
             ? 'Esta presença começou em ' + dmIso(presencaAberta.data) + ' e não foi encerrada. '
             : 'Use quando já saiu da escola e esqueceu de encerrar. ') +
           'Informe o horário em que saiu e o motivo. O registro fica marcado como encerrado fora da escola.'
         : '',
-      saida: memoria.saida || '',
-      escreverSaida: e => this.lembrar({ saida: e.target.value }),
+      horas: HORAS_DE_SAIDA,
+      minutos: MINUTOS_DE_SAIDA,
+      saidaHora: memoria.saidaHora || '',
+      saidaMinuto: memoria.saidaMinuto || '',
+      escolherHora: e => this.escolherSaida({ saidaHora: e.target.value }),
+      escolherMinuto: e => this.escolherSaida({ saidaMinuto: e.target.value }),
       justificativa: memoria.justificativa || '',
       escreverJustificativa: e => this.lembrar({ justificativa: e.target.value }),
       presencaSalvando: !!contexto.presencaSalvando,
