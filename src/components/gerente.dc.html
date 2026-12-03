@@ -1746,6 +1746,13 @@ class Component extends DCLogic {
         ['Tipo', [v.tipo, v.subtipo].filter(Boolean).join(' · ')],
         ['Solução', v.solucao],
         ['Participantes', v.participantes],
+        [
+          'Professores atendidos',
+          (Array.isArray(v.professores_atendidos) ? v.professores_atendidos : [])
+            .filter(p => p && p.nome)
+            .map(p => p.nome + (p.descricao ? ': ' + p.descricao : ''))
+            .join('; ')
+        ],
         ['Objetivo atingido', v.objetivo],
         ['Engajamento', v.engajamento ? v.engajamento + ' de 5' : ''],
         ['Observações', v.observacao],

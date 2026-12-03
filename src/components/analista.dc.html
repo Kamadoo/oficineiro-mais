@@ -264,6 +264,14 @@ const turmaDoTexto = texto => {
 };
 const turmasDaVisita = visita =>
   (visita.turmas && visita.turmas.length ? visita.turmas : visita.turma ? [visita.turma] : []).join(', ');
+const professoresDaVisita = visita =>
+  (Array.isArray(visita.professores_atendidos) ? visita.professores_atendidos : [])
+    .filter(p => p && p.nome)
+    .map(p => p.nome + (p.descricao ? ': ' + p.descricao : ''));
+const professoresRepetidos = lista => {
+  const nomes = lista.map(p => p.nome.trim().replace(/\s+/g, ' ').toLowerCase());
+  return nomes.findIndex((nome, i) => nome && nomes.indexOf(nome) !== i);
+};
 const nomesDosParticipantes = texto =>
   String(texto || '')
     .split(';')
@@ -294,7 +302,8 @@ const registroVazio = () => ({
   ocorrenciaObs: '',
   oficineiro: '',
   ano: '',
-  turmas: []
+  turmas: [],
+  professores: []
 });
 const focar = id =>
   setTimeout(() => {
@@ -343,6 +352,7 @@ class Component extends DCLogic {
     presencas: [],
     correcoes: [],
     turmas: [],
+    professoresSugeridos: {},
     ciclos: {},
     ordensServico: null,
     onboardings: null,
@@ -722,6 +732,25 @@ class Component extends DCLogic {
       )
       .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
   }
+  professoresDaEscola(escolaId) {
+    const A = window.FSM_AUTH,
+      chave = String(escolaId || '');
+    if (!chave || !A.professoresDaEscola) return [];
+    const guardados = this.state.professoresSugeridos[chave];
+    if (guardados) return guardados;
+    this.buscandoProfessores = this.buscandoProfessores || new Set();
+    if (!this.buscandoProfessores.has(chave)) {
+      this.buscandoProfessores.add(chave);
+      A.professoresDaEscola(chave)
+        .then(lista => [...new Set((lista || []).map(p => String(p.nome || '').trim()).filter(Boolean))])
+        .catch(() => [])
+        .then(nomes => {
+          this.buscandoProfessores.delete(chave);
+          this.setState({ professoresSugeridos: { ...this.state.professoresSugeridos, [chave]: nomes } });
+        });
+    }
+    return [];
+  }
   turmaPara(escolaId) {
     const oficineiros = escolaId ? this.oficineirosDaEscola(escolaId) : [];
     return { oficineiro: oficineiros.length === 1 ? oficineiros[0].id : '', ano: '', turmas: [] };
@@ -775,7 +804,10 @@ class Component extends DCLogic {
         boasPraticas: visita.boas_praticas || '',
         dificuldades: visita.dificuldades || '',
         ocorrencias: ocorrencias.length ? ocorrencias : ['Sem ocorrência'],
-        ocorrenciaObs: visita.ocorrencia_obs || ''
+        ocorrenciaObs: visita.ocorrencia_obs || '',
+        professores: (Array.isArray(visita.professores_atendidos) ? visita.professores_atendidos : [])
+          .filter(p => p && p.nome)
+          .map(p => ({ nome: p.nome, descricao: p.descricao || '' }))
       }
     });
     this.setState({ tela: 'visitas' });
@@ -797,6 +829,15 @@ class Component extends DCLogic {
     } else if (comAlunos && (!registro.oficineiro || !registro.turmas.length)) {
       erro = 'Escolha o oficineiro e ao menos uma turma atendida.';
       campo = !registro.oficineiro ? 'rg-ofic' : registro.ano === '' ? 'rg-ano' : 'rg-turma';
+    } else if (registro.professores.some(p => !p.nome.trim() && p.descricao.trim())) {
+      erro = 'Informe o nome do professor atendido ou remova a linha.';
+      campo = 'rg-prof-' + registro.professores.findIndex(p => !p.nome.trim() && p.descricao.trim());
+    } else if (registro.professores.some(p => p.nome.trim() && p.nome.trim().length < 2)) {
+      erro = 'O nome do professor precisa ter ao menos 2 letras.';
+      campo = 'rg-prof-' + registro.professores.findIndex(p => p.nome.trim() && p.nome.trim().length < 2);
+    } else if (professoresRepetidos(registro.professores) >= 0) {
+      erro = 'Há um professor repetido na lista.';
+      campo = 'rg-prof-' + professoresRepetidos(registro.professores);
     } else if (registro.observacao.trim().length < 10) {
       erro = 'Descreva como foi a visita.';
       campo = 'rg-obs';
@@ -815,6 +856,9 @@ class Component extends DCLogic {
       solucao: registro.solucao,
       turmas: comAlunos ? registro.turmas : [],
       oficineiro: comAlunos ? registro.oficineiro : '',
+      professores: registro.professores
+        .map(p => ({ nome: p.nome.trim().replace(/\s+/g, ' '), descricao: p.descricao.trim() }))
+        .filter(p => p.nome),
       observacao: registro.observacao.trim(),
       objetivo: registro.objetivo || '',
       engajamento: registro.engajamento || '',
@@ -1282,6 +1326,8 @@ class Component extends DCLogic {
       oficineirosDaEscola: escolaId => this.oficineirosDaEscola(escolaId),
       turmaPara: escolaId => this.turmaPara(escolaId),
       turmasDaVisita,
+      professoresDaVisita,
+      professoresDaEscola: escolaId => this.professoresDaEscola(escolaId),
       irPara: (tela, memoria) => this.irPara(tela, memoria),
       alternarPresenca: (visitaDaAgenda, comPosicao) => this.alternarPresenca(visitaDaAgenda, comPosicao),
       abrirRegistro: origem => this.abrirRegistro(origem),
@@ -1625,6 +1671,9 @@ class Component extends DCLogic {
           ? [visita.turmas && visita.turmas.length > 1 ? 'Turmas atendidas' : 'Turma atendida', turmasDaVisita(visita)]
           : ['', ''],
         visita.oficineiro_id ? ['Oficineiro', contexto.nomeDaPessoa(visita.oficineiro_id)] : ['', ''],
+        professoresDaVisita(visita).length
+          ? ['Professores atendidos', professoresDaVisita(visita).join('\n'), true]
+          : ['', ''],
         ['Solução', visita.solucao || '—'],
         ['Objetivo atingido', visita.objetivo || '—'],
         [
