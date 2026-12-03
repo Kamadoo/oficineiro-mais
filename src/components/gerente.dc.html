@@ -266,6 +266,7 @@ const {
   hojeIso,
   agoraMin,
   hmDe,
+  hmTs,
   dmIso,
   dmyIso,
   mesIni,
@@ -1739,8 +1740,24 @@ class Component extends DCLogic {
           : null
         : itemDaVisita
       : null;
+    const presencaDaVisita = v =>
+      v.presenca_id
+        ? s.presencasAnalistas.find(p => p.id === v.presenca_id) ||
+          Object.values(s.ciclos || {})
+            .flatMap(c => c.presA || [])
+            .find(p => p.id === v.presenca_id) ||
+          null
+        : null;
+    const textoDaPresenca = p =>
+      p
+        ? hmTs(p.inicio) +
+          '–' +
+          (p.fim ? hmTs(p.fim) : 'sem encerramento') +
+          (p.justificativa ? ' · ' + p.conferencia + ': ' + p.justificativa : '')
+        : '';
     const relatorioDaVisita = v =>
       [
+        ['Presença', textoDaPresenca(presencaDaVisita(v))],
         ['Turma', v.turma],
         ['Oficineiro', v.oficineiro_id ? nomeDaPessoa(v.oficineiro_id) : ''],
         ['Tipo', [v.tipo, v.subtipo].filter(Boolean).join(' · ')],

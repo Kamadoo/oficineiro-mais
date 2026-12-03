@@ -195,7 +195,13 @@ class Component extends DCLogic {
         case 'saida':
           return [
             'Registrou saída da escola',
-            junta(escola, marcado(valorDe('fim')), dist('distancia_fim_m'), valorDe('conferencia'))
+            junta(
+              escola,
+              marcado(valorDe('fim')),
+              dist('distancia_fim_m'),
+              valorDe('conferencia'),
+              valorDe('justificativa')
+            )
           ];
         case 'entrada_raio':
           return [

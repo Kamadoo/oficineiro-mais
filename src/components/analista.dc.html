@@ -376,7 +376,15 @@ class Component extends DCLogic {
     erroBaixa: ''
   };
   memoria = {
-    inicio: { geo: { situacao: 'buscando' }, mapa: '', escola: '', observacao: '' },
+    inicio: {
+      geo: { situacao: 'buscando' },
+      mapa: '',
+      escola: '',
+      observacao: '',
+      fora: false,
+      saida: '',
+      justificativa: ''
+    },
     agenda: { semana: 0 },
     visitas: { aba: 'registrar', registro: registroVazio(), erro: '', focar: '', mes: '', escola: '' },
     carteira: { periodo: '', escola: '', solucao: '', tipo: '' },
@@ -712,6 +720,48 @@ class Component extends DCLogic {
       } catch (x) {
         this.setState({ presencaSalvando: false });
         this.avisar(msgErro(x, 'Não foi possível registrar a presença.'));
+      }
+    });
+  }
+  async encerrarForaDaEscola(comPosicao) {
+    const s = this.state,
+      inicio = this.memoria.inicio;
+    if (s.presencaSalvando) return;
+    const aberta = this.presencaAberta();
+    if (!aberta) return;
+    if (!/^\d{2}:\d{2}$/.test(inicio.saida || '')) {
+      this.avisar('Informe o horário em que saiu da escola');
+      focar('an-saida');
+      return;
+    }
+    if ((inicio.justificativa || '').trim().length < 5) {
+      this.avisar('Escreva a justificativa com pelo menos 5 caracteres');
+      focar('an-justificativa');
+      return;
+    }
+    this.setState({ presencaSalvando: true });
+    comPosicao(async geo => {
+      const latitude = geo && geo.situacao === 'ok' ? geo.latitude : null,
+        longitude = geo && geo.situacao === 'ok' ? geo.longitude : null;
+      try {
+        const resposta = await window.FSM_AUTH.encerrarPresencaJustificada(
+          inicio.saida,
+          inicio.justificativa.trim(),
+          latitude,
+          longitude
+        );
+        await this.carregarPresencas();
+        Object.assign(this.memoria.inicio, { fora: false, saida: '', justificativa: '', observacao: '' });
+        const encerrada = this.state.presencas.find(p => p.id === aberta.id) || aberta;
+        this.setState({ presencaSalvando: false }, () => {
+          this.abrirRegistro({ presenca: encerrada });
+          this.avisar(
+            'Presença encerrada às ' + (hmTs(resposta && resposta.fim) || inicio.saida) + ' · agora registre a visita'
+          );
+        });
+      } catch (x) {
+        this.setState({ presencaSalvando: false });
+        this.avisar(msgErro(x, 'Não foi possível encerrar a presença.'));
       }
     });
   }
@@ -1330,6 +1380,7 @@ class Component extends DCLogic {
       professoresDaEscola: escolaId => this.professoresDaEscola(escolaId),
       irPara: (tela, memoria) => this.irPara(tela, memoria),
       alternarPresenca: (visitaDaAgenda, comPosicao) => this.alternarPresenca(visitaDaAgenda, comPosicao),
+      encerrarForaDaEscola: comPosicao => this.encerrarForaDaEscola(comPosicao),
       abrirRegistro: origem => this.abrirRegistro(origem),
       enviarRegistro: () => this.enviarRegistro(),
       abrirVisitaDaAgenda: id => this.abrirVisitaDaAgenda(id),

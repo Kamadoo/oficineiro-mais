@@ -203,6 +203,13 @@ window.FSM_NOVIDADES =
         perfis: ['analista'],
         texto:
           'No registro da visita, dá para marcar os professores atendidos e, se quiser, o que foi tratado com cada um.'
+      },
+      {
+        id: 35,
+        data: '2026-12-03',
+        perfis: ['analista'],
+        texto:
+          'Esqueceu de encerrar a presença na escola? Em Início, use "Esqueci de encerrar na escola" e informe o horário de saída e o motivo.'
       }
     ];
 

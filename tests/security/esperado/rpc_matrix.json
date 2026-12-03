@@ -391,6 +391,14 @@
   "gerente": "recusado",
   "oficineiro": "recusado"
  },
+ "encerrar_presenca_justificada(p_saida time without time zone, p_justificativa text, p_lat double precision, p_lng double precision)": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
  "enviar_grade(p_ano smallint)": {
   "administrador": "recusado",
   "analista": "recusado",

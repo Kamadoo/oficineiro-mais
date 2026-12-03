@@ -1012,7 +1012,7 @@ window.FSM_AUTH =
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ini)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(fim)))
           return Promise.reject(new Error('Período inválido.'));
         return chamarTudo(
-          '/rest/v1/presencas_analista?select=id,analista_id,escola_id,data,inicio,fim,distancia_inicio_m,distancia_fim_m,conferencia,agenda_id,observacao&order=inicio,id&data=gte.' +
+          '/rest/v1/presencas_analista?select=id,analista_id,escola_id,data,inicio,fim,distancia_inicio_m,distancia_fim_m,conferencia,agenda_id,observacao,justificativa&order=inicio,id&data=gte.' +
             ini +
             '&data=lte.' +
             fim,
@@ -1037,6 +1037,21 @@ window.FSM_AUTH =
             evento: evento === 'fim' ? 'Saída' : 'Entrada',
             escola_id: escola == null || escola === '' ? null : Number(escola)
           }
+        );
+      },
+      encerrarPresencaJustificada(hora, justificativa, lat, lng) {
+        return comRecusa(
+          chamar('/rest/v1/rpc/encerrar_presenca_justificada', {
+            metodo: 'POST',
+            token: token(),
+            corpo: {
+              p_saida: String(hora || ''),
+              p_justificativa: String(justificativa || ''),
+              p_lat: lat == null ? null : Number(lat),
+              p_lng: lng == null ? null : Number(lng)
+            }
+          }),
+          { evento: 'Saída fora da escola', escola_id: null }
         );
       },
       agendarMinhaVisita(v) {
