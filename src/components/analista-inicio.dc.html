@@ -53,8 +53,25 @@
         <sc-if value="{{ temBloqueio }}" hint-placeholder-val="{{ false }}">
           <div role="status" class="fundo-vermelho-50 raio-10 p-12-14 cor-vermelho-690 fw-600 fs-14">{{ bloqueio }}</div>
         </sc-if>
+        <sc-if value="{{ mostrarBotao }}" hint-placeholder-val="{{ true }}">
         <label class="d-flex eixo-column gap-6"><span class="fs-12 fw-600 cor-cinza-600 caixa-uppercase ls-0p04em">Observação (opcional)</span><input value="{{ observacao }}" onChange="{{ escreverObservacao }}" maxlength="300" placeholder="ex.: reunião com a direção, sinal de GPS fraco" class="h-44 borda-cinza-160 raio-8 p-0-12 fs-14"></input></label>
         <button onClick="{{ alternarPresenca }}" disabled="{{ presencaBloqueada }}" class="h-52 borda-0 raio-10 cor-branco fs-16 fw-600 {{ botao.classe }}" style="background:{{ botao.fundo }}">{{ botao.rotulo }}</button>
+        </sc-if>
+        <sc-if value="{{ temLinkFora }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ abrirFora }}" class="alinha-si-flex-start h-36 borda-cinza-160 fundo-branco cor-ciano-740 raio-8 p-0-14 fs-13 fw-600 botao-secundario">Esqueci de encerrar na escola</button>
+        </sc-if>
+        <sc-if value="{{ formFora }}" hint-placeholder-val="{{ false }}">
+          <div class="fundo-cinza-20 raio-10 p-12-14 d-flex eixo-column gap-10">
+            <span class="fs-14 fw-600">Encerrar fora da escola</span>
+            <span class="fs-12 cor-cinza-750 texto-quebra-pretty">{{ textoFora }}</span>
+            <label class="d-flex eixo-column gap-6"><span class="fs-12 fw-600 cor-cinza-600 caixa-uppercase ls-0p04em">Horário em que saiu</span><input type="time" id="an-saida" value="{{ saida }}" onChange="{{ escreverSaida }}" class="h-44 borda-cinza-160 raio-8 p-0-12 fs-14"></input></label>
+            <label class="d-flex eixo-column gap-6"><span class="fs-12 fw-600 cor-cinza-600 caixa-uppercase ls-0p04em">Justificativa</span><textarea rows="2" id="an-justificativa" value="{{ justificativa }}" onChange="{{ escreverJustificativa }}" maxlength="300" placeholder="ex.: saí às pressas e esqueci de encerrar no celular" class="borda-cinza-160 raio-8 p-10-12 fs-14 redim-vertical"></textarea></label>
+            <div class="d-flex quebra-wrap gap-10">
+              <button onClick="{{ encerrarFora }}" disabled="{{ presencaSalvando }}" class="h-44 borda-0 raio-10 cor-branco fs-15 fw-600 p-0-16" style="background:var(--destaque-ciano-880)">{{ rotuloFora }}</button>
+              <sc-if value="{{ podeCancelarFora }}" hint-placeholder-val="{{ true }}"><button onClick="{{ fecharFora }}" class="h-44 borda-cinza-160 fundo-branco cor-ciano-740 raio-10 p-0-16 fs-14 fw-600 botao-secundario">Cancelar</button></sc-if>
+            </div>
+          </div>
+        </sc-if>
         <p class="m-0 fs-12 cor-cinza-600 lh-1p5">A posição é conferida no início e no encerramento, e a hora é registrada pelo servidor. A presença só pode ser registrada dentro do raio da escola.</p>
       </div>
     </section>
@@ -77,6 +94,7 @@
           <div class="d-grid colunas-minmax-0-1fr-auto gap-4-10 p-12 raio-8 fundo-cinza-20 alinha-center">
             <span class="fw-600 fs-14 min-w-0 quebra-palavra-anywhere">{{ presenca.escola }}</span><span class="num-tabular-nums fw-600 fs-13">{{ presenca.tempo }}</span>
             <span class="fs-12 cor-cinza-600 num-tabular-nums">{{ presenca.faixa }} · {{ presenca.origem }}</span><span class="fs-12 texto-right" style="color:{{ presenca.cor }}">{{ presenca.situacao }}</span>
+            <sc-if value="{{ presenca.temJustificativa }}" hint-placeholder-val="{{ false }}"><span class="fs-12 cor-ambar-660 quebra-palavra-anywhere" style="grid-column:1/-1">{{ presenca.justificativa }}</span></sc-if>
             <sc-if value="{{ presenca.faltaRegistrar }}" hint-placeholder-val="{{ false }}"><button onClick="{{ presenca.registrar }}" class="justifica-si-start h-32 borda-0 cor-branco raio-8 p-0-12 fs-13 fw-600 fundo-ciano-660" style="grid-column:1/-1;background:var(--destaque-ciano-660)">Registrar esta visita</button></sc-if>
           </div>
         </sc-for>
@@ -363,6 +381,8 @@ class Component extends DCLogic {
                 (presencaAberta ? 'encerrar' : 'registrar') +
                 ' a presença.'
               : '';
+    const podeEncerrarFora = !!presencaAberta && (deOutroDia || !!bloqueio),
+      formFora = podeEncerrarFora && (deOutroDia || !!memoria.fora);
     const linhaDoGps =
       geo.situacao === 'ok'
         ? escolaDoMapa
@@ -387,6 +407,8 @@ class Component extends DCLogic {
           situacao: !p.fim ? 'Em andamento' : registrada ? 'Visita registrada' : 'Falta registrar a visita',
           cor: !p.fim ? 'var(--texto-azul-550)' : registrada ? 'var(--texto-verde-700)' : 'var(--texto-vermelho-600)',
           faltaRegistrar: !!p.fim && !registrada,
+          temJustificativa: !!p.justificativa,
+          justificativa: p.justificativa ? p.conferencia + ': ' + p.justificativa : '',
           registrar: () => contexto.abrirRegistro({ presenca: p })
         };
       });
@@ -411,11 +433,13 @@ class Component extends DCLogic {
           faixa: hmTs(p.inicio) + '–' + (p.fim ? hmTs(p.fim) : 'sem encerramento'),
           nota: !p.fim
             ? 'Presença sem encerramento'
-            : p.conferencia
-              ? p.conferencia + ' · para conferência'
-              : registrada
-                ? 'Visita registrada'
-                : 'Sem registro de visita',
+            : p.justificativa
+              ? p.conferencia + ': ' + p.justificativa
+              : p.conferencia
+                ? p.conferencia + ' · para conferência'
+                : registrada
+                  ? 'Visita registrada'
+                  : 'Sem registro de visita',
           notaCor:
             !p.fim || p.conferencia
               ? 'var(--texto-ambar-660)'
@@ -501,6 +525,35 @@ class Component extends DCLogic {
           },
       observacao: memoria.observacao,
       escreverObservacao: e => this.lembrar({ observacao: e.target.value }),
+      mostrarBotao: !formFora,
+      temLinkFora: podeEncerrarFora && !formFora,
+      abrirFora: () => {
+        this.lembrar({ fora: true });
+        setTimeout(() => {
+          const campo = document.getElementById('an-saida');
+          if (campo) campo.focus();
+        }, 0);
+      },
+      formFora,
+      podeCancelarFora: !deOutroDia,
+      fecharFora: () => this.lembrar({ fora: false, saida: '', justificativa: '' }),
+      textoFora: presencaAberta
+        ? (deOutroDia
+            ? 'Esta presença começou em ' + dmIso(presencaAberta.data) + ' e não foi encerrada. '
+            : 'Use quando já saiu da escola e esqueceu de encerrar. ') +
+          'Informe o horário em que saiu e o motivo. O registro fica marcado como encerrado fora da escola.'
+        : '',
+      saida: memoria.saida || '',
+      escreverSaida: e => this.lembrar({ saida: e.target.value }),
+      justificativa: memoria.justificativa || '',
+      escreverJustificativa: e => this.lembrar({ justificativa: e.target.value }),
+      presencaSalvando: !!contexto.presencaSalvando,
+      rotuloFora: contexto.presencaSalvando ? 'Encerrando…' : 'Encerrar com justificativa',
+      encerrarFora: () =>
+        contexto.encerrarForaDaEscola(enviar => {
+          const atual = this.props.memoria.geo;
+          enviar(atual && atual.situacao === 'ok' ? atual : null);
+        }),
       botao: presencaAberta
         ? {
             rotulo: contexto.presencaSalvando ? 'Encerrando…' : 'Encerrar atividades na escola',
