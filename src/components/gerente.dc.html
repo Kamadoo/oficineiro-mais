@@ -358,6 +358,8 @@ class Component extends DCLogic {
     visitaAberta: null,
     semanas: {},
     confirmandoCancelamento: false,
+    edicaoVisita: null,
+    erroEdicaoVisita: '',
     acessos: null,
     carregandoAcessos: false,
     baseJornada: null,
@@ -807,13 +809,14 @@ class Component extends DCLogic {
       pre && pre.analista ? 'vs-data' : 'vs-analista'
     );
   }
-  conflitoNaAgenda(analista, data, hora) {
+  conflitoNaAgenda(analista, data, hora, ignorar) {
     const minutos = valor =>
       valor ? Number(String(valor).slice(0, 2)) * 60 + Number(String(valor).slice(3, 5)) : null;
     const novo = minutos(hora);
     const choque = this.state.agenda.find(
       v =>
         v.analista_id === analista &&
+        v.id !== ignorar &&
         v.status === 'agendada' &&
         v.data === data &&
         (novo == null || minutos(v.hora) == null || Math.abs(minutos(v.hora) - novo) < 120)
@@ -935,11 +938,72 @@ class Component extends DCLogic {
     }
   }
   abrirVisita(ref) {
-    this.abrirGaveta({ visitaAberta: ref, confirmandoCancelamento: false }, 'vd-titulo');
+    this.abrirGaveta(
+      { visitaAberta: ref, confirmandoCancelamento: false, edicaoVisita: null, erroEdicaoVisita: '' },
+      'vd-titulo'
+    );
   }
   fecharVisita() {
     if (this.state.salvando) return;
-    this.fecharGaveta({ visitaAberta: null, confirmandoCancelamento: false });
+    this.fecharGaveta({ visitaAberta: null, confirmandoCancelamento: false, edicaoVisita: null, erroEdicaoVisita: '' });
+  }
+  editarVisita() {
+    const r = this.state.visitaAberta;
+    const v = r && r.t === 'a' ? this.state.agenda.find(x => x.id === r.id) : null;
+    if (!v) return;
+    this.setState(
+      {
+        edicaoVisita: { data: v.data, hora: v.hora ? hmDe(v.hora) : '', motivo: '' },
+        erroEdicaoVisita: '',
+        confirmandoCancelamento: false
+      },
+      () => this.focar('vd-data')
+    );
+  }
+  async salvarEdicaoVisita() {
+    const s = this.state,
+      r = s.visitaAberta,
+      edicao = s.edicaoVisita;
+    const v = r && r.t === 'a' ? s.agenda.find(x => x.id === r.id) : null;
+    if (!v || !edicao || s.salvando) return;
+    const hoje = hojeIso(),
+      max = Base.iso(Base.add(dataDe(hoje), 180)),
+      { data, hora } = edicao,
+      motivo = (edicao.motivo || '').trim();
+    let erro = '',
+      campo = 'vd-data';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje || data > max) {
+      erro = 'Escolha uma data entre hoje e os próximos 180 dias.';
+    } else if (!Base.letivo(dataDe(data))) {
+      erro = 'Escolha um dia útil: a data cai em fim de semana ou feriado.';
+    } else if (hora && !/^\d{2}:\d{2}$/.test(hora)) {
+      erro = 'Horário inválido.';
+      campo = 'vd-hora';
+    } else if (data === v.data && (hora || '') === (v.hora ? hmDe(v.hora) : '')) {
+      erro = 'Escolha outra data ou horário.';
+    } else if (this.conflitoNaAgenda(v.analista_id, data, hora, v.id)) {
+      erro = this.conflitoNaAgenda(v.analista_id, data, hora, v.id);
+    } else if (motivo.length < 3) {
+      erro = 'Informe o motivo da alteração.';
+      campo = 'vd-motivo';
+    }
+    if (erro) {
+      this.setState({ erroEdicaoVisita: erro }, () => this.focar(campo));
+      return;
+    }
+    this.setState({ salvando: true, erroEdicaoVisita: '' });
+    try {
+      await window.FSM_AUTH.remarcarVisitaAgenda(v.id, data, hora || null, motivo);
+      await this.carregarAgenda();
+      this.setState({ salvando: false, edicaoVisita: null }, () => {
+        this.avisar(
+          'Visita alterada · ' + DIAS[dataDe(data).getDay()] + ' ' + dmIso(data) + (hora ? ' · ' + hora : '')
+        );
+        this.focar('vd-titulo');
+      });
+    } catch (x) {
+      this.setState({ salvando: false, erroEdicaoVisita: msgErro(x, 'Não foi possível alterar a visita.') });
+    }
   }
   async cancelarVisita() {
     const r = this.state.visitaAberta;
@@ -948,7 +1012,12 @@ class Component extends DCLogic {
     try {
       await window.FSM_AUTH.cancelarVisitaAgenda(r.id);
       this.setState({ salvando: false }, () => {
-        this.fecharGaveta({ visitaAberta: null, confirmandoCancelamento: false });
+        this.fecharGaveta({
+          visitaAberta: null,
+          confirmandoCancelamento: false,
+          edicaoVisita: null,
+          erroEdicaoVisita: ''
+        });
         this.avisar('Visita cancelada · saiu da agenda do analista');
         this.carregarAgenda();
       });
@@ -1812,9 +1881,14 @@ class Component extends DCLogic {
                   : itemDaVisita.status === 'cancelada'
                     ? 'Cancelada'
                     : 'Agendada'
-              ]
+              ],
+              ...(itemDaVisita.data_original && itemDaVisita.data_original !== itemDaVisita.data
+                ? [['Data original', dmyIso(itemDaVisita.data_original)]]
+                : []),
+              ...(itemDaVisita.motivo_alteracao ? [['Motivo da alteração', itemDaVisita.motivo_alteracao]] : [])
             ].map(([l, v]) => ({ rotulo: l, valor: v })),
-            podeCancelar: itemDaVisita.status === 'agendada' && itemDaVisita.data >= hoje
+            podeCancelar: itemDaVisita.status === 'agendada' && itemDaVisita.data >= hoje && !s.edicaoVisita,
+            podeEditar: itemDaVisita.status === 'agendada' && itemDaVisita.data >= hoje && !s.edicaoVisita
           }
         : {
             rotulo: 'Visita registrada pelo analista',
@@ -2341,7 +2415,20 @@ class Component extends DCLogic {
         ...visitaDetalhada,
         perguntar: () => this.setState({ confirmandoCancelamento: true }, () => this.focar('vd-confirma')),
         voltar: () => this.setState({ confirmandoCancelamento: false }),
-        cancelar: () => this.cancelarVisita()
+        cancelar: () => this.cancelarVisita(),
+        editando: !!s.edicaoVisita,
+        novaData: s.edicaoVisita ? s.edicaoVisita.data : '',
+        novaHora: s.edicaoVisita ? s.edicaoVisita.hora : '',
+        motivo: s.edicaoVisita ? s.edicaoVisita.motivo : '',
+        escolherData: e => this.setState({ edicaoVisita: { ...this.state.edicaoVisita, data: e.target.value } }),
+        escolherHora: e => this.setState({ edicaoVisita: { ...this.state.edicaoVisita, hora: e.target.value } }),
+        escreverMotivo: e => this.setState({ edicaoVisita: { ...this.state.edicaoVisita, motivo: e.target.value } }),
+        editar: () => this.editarVisita(),
+        salvarEdicao: () => this.salvarEdicaoVisita(),
+        voltarEdicao: () => this.setState({ edicaoVisita: null, erroEdicaoVisita: '' }, () => this.focar('vd-titulo')),
+        erroEdicao: s.erroEdicaoVisita,
+        temErroEdicao: !!s.erroEdicaoVisita,
+        salvarEdicaoRotulo: s.salvando ? 'Salvando…' : 'Salvar alteração'
       },
       confirmandoCancelamento: !!s.confirmandoCancelamento,
       fecharVisita: () => this.fecharVisita()
