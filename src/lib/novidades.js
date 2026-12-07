@@ -224,6 +224,20 @@ window.FSM_NOVIDADES =
         perfis: ['gerente'],
         texto:
           'Novo ranking das escolas na Visão geral da Jornada, com utilização e engajados no mês, filtro por perfil e tabela.'
+      },
+      {
+        id: 38,
+        data: '2026-12-07',
+        perfis: ['analista', 'gerente'],
+        texto:
+          'Na Jornada do Usuário, a régua de engajados passa a ser por perfil: 50% para alunos e 30% para professores e servidores.'
+      },
+      {
+        id: 39,
+        data: '2026-12-07',
+        perfis: ['gerente'],
+        texto:
+          'No ranking das escolas, passe o mouse sobre a barra para ver quantidade, base e percentual, com a referência de cada escola.'
       }
     ];
 
