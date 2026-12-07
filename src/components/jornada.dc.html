@@ -215,7 +215,7 @@
           <div class="d-flex quebra-wrap gap-6-16 fs-12 cor-cinza-750">
             <span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:var(--destaque-ciano-400)"></span>Utilização no mês</span>
             <span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:var(--destaque-azul-645)"></span>Engajados</span>
-            <span class="d-flex alinha-center gap-6"><span class="d-flex" style="width:10px;height:16px;color:var(--destaque-laranja-520)"><svg aria-hidden="true" viewBox="0 0 10 16" width="10" height="16"><path d="M3.2 2.6a1.8 1.8 0 0 1 3.6 0v6.6a3.4 3.4 0 1 1-3.6 0z" style="fill:var(--fundo-branco)" stroke="currentColor" stroke-width="1.2"></path><circle cx="5" cy="12" r="2" fill="currentColor"></circle><rect x="4.3" y="5" width="1.4" height="6" rx="0.7" fill="currentColor"></rect></svg></span>Marca de referência: utilização 70% (Em dia) · engajados 30%</span>
+            <span class="d-flex alinha-center gap-6"><span class="d-flex" style="width:10px;height:16px;color:var(--destaque-laranja-520)"><svg aria-hidden="true" viewBox="0 0 10 16" width="10" height="16"><path d="M3.2 2.6a1.8 1.8 0 0 1 3.6 0v6.6a3.4 3.4 0 1 1-3.6 0z" style="fill:var(--fundo-branco)" stroke="currentColor" stroke-width="1.2"></path><circle cx="5" cy="12" r="2" fill="currentColor"></circle><rect x="4.3" y="5" width="1.4" height="6" rx="0.7" fill="currentColor"></rect></svg></span>{{ rankingDasEscolas.legenda }}</span>
             <span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:linear-gradient(90deg,var(--destaque-ambar-510),var(--destaque-laranja-520))"></span>Passou da marca: a barra esquenta</span>
           </div>
           <div class="d-flex eixo-column">
@@ -226,7 +226,7 @@
                 <div class="d-flex eixo-column gap-6">
                   <sc-for list="{{ linha.barras }}" as="barra" hint-placeholder-count="2">
                     <div class="d-grid gap-8 alinha-center" style="grid-template-columns:minmax(0,1fr) 44px 52px">
-                      <div role="img" aria-label="{{ barra.aria }}" class="raio-4 fundo-cinza-90" style="position:relative;height:12px">
+                      <div role="img" aria-label="{{ barra.aria }}" title="{{ barra.dica }}" class="raio-4 fundo-cinza-90" style="position:relative;height:12px;cursor:help">
                         <div class="raio-4 largura-fundo" style="position:absolute;left:0;top:0;bottom:0;width:{{ barra.largura }};background:{{ barra.cor }}"></div>
                         <sc-if value="{{ barra.quente }}" hint-placeholder-val="{{ false }}"><div class="largura-fundo" style="position:absolute;top:0;bottom:0;left:{{ barra.marca }};width:{{ barra.quenteLargura }};border-radius:0 4px 4px 0;background-image:linear-gradient(90deg,var(--destaque-ambar-510),var(--destaque-laranja-520));background-repeat:no-repeat;background-size:{{ barra.quenteTamanho }}"></div></sc-if>
                         <span style="position:absolute;top:-2px;bottom:-2px;left:{{ barra.marca }};border-left:2px dashed var(--texto-cinza-750);opacity:0.7"></span>
@@ -258,7 +258,7 @@
               </div>
             </div>
           </details>
-          <span class="fs-12 cor-cinza-600 lh-1p45">Utilização = acessaram no mês ÷ implementados. Engajados = atingiram a meta do perfil no mês ÷ implementados. % implementados é a referência da base (implementados ÷ criados). Empate: desempata pela outra métrica, depois pelo número de implementados e pelo nome. Só unidades escolares; a sede e as unidades administrativas ficam fora.</span>
+          <span class="fs-12 cor-cinza-600 lh-1p45">Utilização = acessaram no mês ÷ implementados. Engajados = atingiram a meta do perfil no mês ÷ implementados. % implementados é a referência da base (implementados ÷ criados). Empate: desempata pela outra métrica, depois pelo número de implementados e pelo nome. Só unidades escolares; a sede e as unidades administrativas ficam fora. Passe o mouse sobre a barra para ver quantidade e %.</span>
         </sc-if>
         <sc-if value="{{ rankingDasEscolas.vazio }}" hint-placeholder-val="{{ false }}"><span class="fs-13 cor-cinza-600">Nenhuma escola no recorte.</span></sc-if>
       </section>
@@ -800,14 +800,22 @@ const PERIODOS = {
   '30d': 'Últimos 30 dias',
   '6m': 'Últimos 6 meses'
 };
-const PARAMETROS = { aulas: 1, dias: 3, periodo: 'auto', janela: DIAS_DA_JANELA };
+const PARAMETROS = {
+  aulas: 1,
+  dias: 3,
+  periodo: 'auto',
+  janela: DIAS_DA_JANELA,
+  reguaUso: 70,
+  reguaAlunos: 50,
+  reguaProfessores: 30
+};
 const MINIMO_PARA_SEMAFORO = 10;
 const DIAS_DE_STATUS_CONCLUIDO = 14;
 const VISITAS_SUGERIDAS = 3;
 const MESES_DA_EVOLUCAO = 6;
 const BARRAS_DO_RANKING = {
-  uso: ['Utilização no mês', 'var(--destaque-ciano-400)', 70, p => corDaUtilizacao(p)],
-  eng: ['Engajados', 'var(--destaque-azul-645)', 30, p => corDosEngajados(p)]
+  uso: ['Utilização no mês', 'var(--destaque-ciano-400)', (p, regua) => corDaUtilizacao(p, regua)],
+  eng: ['Engajados', 'var(--destaque-azul-645)', (p, regua) => corDosEngajados(p, regua)]
 };
 const DIAS_DE_DESCARTE = 14;
 const DIAS_SEM_VISITA_PROXIMA = 7;
@@ -843,7 +851,20 @@ const regrasDaJornada = () => [
     (PARAMETROS.periodo === 'auto' ? ', identificado automaticamente' : ', definido pelo gerente') +
     '). Em uso, sem contagem: acessou no mês, mas o arquivo não trouxe os dias de acesso.',
   'Aulas da turma: previstas = aulas lançadas na agenda dos oficineiros para a turma no mês; realizadas = registradas como realizadas. Execução = realizadas ÷ previstas até a data da leitura. Presença na máquina = acessos dos alunos no mês (no máximo um por aula realizada) ÷ (alunos × aulas realizadas).',
-  'Semáforo (todos os perfis, no mês), sobre os implementados: Crítico com utilização abaixo de 50% ou sem implementados; Atenção de 50% a 69%; Em dia a partir de 70%. Na carteira, a mesma regra sobre a soma das escolas. Sem uso e execução das aulas não mudam o semáforo.',
+  'Semáforo (todos os perfis, no mês), sobre os implementados: Crítico com utilização abaixo de ' +
+    (PARAMETROS.reguaUso - 20) +
+    '% ou sem implementados; Atenção de ' +
+    (PARAMETROS.reguaUso - 20) +
+    '% a ' +
+    (PARAMETROS.reguaUso - 1) +
+    '%; Em dia a partir de ' +
+    PARAMETROS.reguaUso +
+    '% (régua de utilização). Na carteira, a mesma regra sobre a soma das escolas. Sem uso e execução das aulas não mudam o semáforo.',
+  'Régua de engajados (engajados ÷ implementados): alunos ' +
+    PARAMETROS.reguaAlunos +
+    '%; professores e servidores ' +
+    PARAMETROS.reguaProfessores +
+    '%. Em recortes com mais de um perfil, a régua é a média ponderada pelos implementados de cada perfil. Cores: vermelho abaixo da régua − 10 p.p. (engajados) ou − 20 p.p. (utilização), verde a partir da régua. A régua de engajados não entra no semáforo.',
   'Prioridade de visita (0 a 100) = 40 × (1 − utilização ÷ criados) + 25 × (sem uso no mês + nunca acessou) ÷ criados + 15 × (1 − engajados ÷ medidos) + 10 × queda da utilização em 7 dias ÷ 10 pontos (até 1) + 10 × dias desde a última visita registrada ÷ 30 (até 1; sem registro conta 1); metade para unidades com menos de 10 usuários.',
   'Sugestões de visita: escolas de maior prioridade sem visita nos próximos 7 dias e sem status Concluída ou descarte há menos de 14 dias, em dia útil dos próximos 10 dias sem outra visita agendada (a visita ocupa o dia inteiro), no máximo uma por dia.'
 ];
@@ -959,10 +980,17 @@ const periodoDoArquivo = (acessos, data, leitura) => {
   });
   return !antigo ? 'mes' : maximo > 31 ? '6m' : '30d';
 };
+const reguaValida = (valor, padrao) => {
+  const n = Number(valor);
+  return Number.isInteger(n) && n >= 5 && n <= 100 ? n : padrao;
+};
 const usarParametros = (parametros, acessos, data, leitura) => {
   const p = parametros || {};
   PARAMETROS.aulas = Number(p.aulas_semana) || 1;
   PARAMETROS.dias = Number(p.dias_semana) || 3;
+  PARAMETROS.reguaUso = reguaValida(p.regua_utilizacao, 70);
+  PARAMETROS.reguaAlunos = reguaValida(p.regua_engajados_alunos, 50);
+  PARAMETROS.reguaProfessores = reguaValida(p.regua_engajados_professores, 30);
   PARAMETROS.periodo = PERIODOS[p.periodo] ? p.periodo : 'auto';
   PARAMETROS.detectado = periodoDoArquivo(acessos, data, leitura || data);
   PARAMETROS.janela = JANELA_DO_PERIODO[PARAMETROS.periodo === 'auto' ? PARAMETROS.detectado : PARAMETROS.periodo];
@@ -1084,14 +1112,29 @@ const celula = (total, faixa) => {
     cor: 'var(--texto-ciano-850)'
   };
 };
-const corDosEngajados = engajados =>
-  engajados >= 30 ? 'var(--texto-verde-700)' : engajados >= 20 ? 'var(--texto-cinza-750)' : 'var(--texto-vermelho-600)';
-const corDaUtilizacao = uso =>
-  uso >= 70 ? 'var(--texto-verde-700)' : uso >= 50 ? 'var(--texto-cinza-750)' : 'var(--texto-vermelho-600)';
+const corDosEngajados = (engajados, regua = PARAMETROS.reguaProfessores) =>
+  engajados >= regua
+    ? 'var(--texto-verde-700)'
+    : engajados >= regua - 10
+      ? 'var(--texto-cinza-750)'
+      : 'var(--texto-vermelho-600)';
+const corDaUtilizacao = (uso, regua = PARAMETROS.reguaUso) =>
+  uso >= regua ? 'var(--texto-verde-700)' : uso >= regua - 20 ? 'var(--texto-cinza-750)' : 'var(--texto-vermelho-600)';
+const reguaDoPerfil = perfil => (perfil === 'A' ? PARAMETROS.reguaAlunos : PARAMETROS.reguaProfessores);
+const reguaDasContas = contas => {
+  let peso = 0,
+    implementados = 0;
+  contas.forEach(conta => {
+    if (conta.estagio === 'nv') return;
+    peso += reguaDoPerfil(conta.perfil);
+    implementados++;
+  });
+  return implementados ? peso / implementados : PARAMETROS.reguaProfessores;
+};
 const semaforoDe = total => {
   if (!total.implementados) return 'critico';
   const uso = (total.utilizacao * 100) / total.implementados;
-  return uso < 50 ? 'critico' : uso < 70 ? 'atencao' : 'em_dia';
+  return uso < PARAMETROS.reguaUso - 20 ? 'critico' : uso < PARAMETROS.reguaUso ? 'atencao' : 'em_dia';
 };
 const prioridadeDe = (total, diasSemVisita, queda) => {
   if (!total.n) return 0;
@@ -1304,11 +1347,32 @@ class Component extends DCLogic {
           b.u.total.implementados - a.u.total.implementados ||
           a.u.local.nome.localeCompare(b.u.local.nome, 'pt-BR')
       );
-    const barra = (codigo, p, quantidade) => {
-      const [rotulo, cor, marca, corDoValor] = BARRAS_DO_RANKING[codigo],
+    const todos = memoria.perfil === 'todos' && memoria.filtroAno === 'todos',
+      perfilDoRecorte = memoria.filtroAno !== 'todos' ? 'A' : memoria.perfil;
+    const barra = (codigo, p, quantidade, implementados, regua, nome) => {
+      const [rotulo, cor, corDoValor] = BARRAS_DO_RANKING[codigo],
+        marca = Math.round(regua),
         passou = p != null && p > marca,
-        valor = p == null ? '–' : Math.round(p) + '%';
+        valor = p == null ? '–' : Math.round(p) + '%',
+        exato =
+          p == null ? '–' : p.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%',
+        referencia =
+          'Referência: ' +
+          marca +
+          '%' +
+          (codigo === 'uso' ? ' (Em dia)' : todos ? ' (média dos perfis da escola)' : '');
       return {
+        dica: [
+          nome,
+          rotulo +
+            ': ' +
+            numero(quantidade) +
+            ' de ' +
+            plural(implementados, 'implementado', 'implementados') +
+            ' · ' +
+            exato,
+          referencia
+        ].join('\n'),
         largura: (p == null ? 0 : Math.max(0.5, Math.min(p, marca))) + '%',
         cor,
         quente: passou,
@@ -1317,9 +1381,9 @@ class Component extends DCLogic {
         marca: marca + '%',
         termometroCor: p != null && p >= marca ? 'var(--destaque-laranja-520)' : 'var(--texto-cinza-600)',
         valor,
-        valorCor: p == null ? 'var(--texto-cinza-600)' : corDoValor(Math.round(p)),
+        valorCor: p == null ? 'var(--texto-cinza-600)' : corDoValor(Math.round(p), marca),
         quantidade: numero(quantidade),
-        aria: rotulo + ': ' + valor + ', ' + plural(quantidade, 'usuário', 'usuários') + ' · marca de ' + marca + '%'
+        aria: rotulo + ': ' + valor + ', ' + plural(quantidade, 'usuário', 'usuários') + ' · ' + referencia
       };
     };
     const percentual = p => (p == null ? '–' : Math.round(p) + '%');
@@ -1351,9 +1415,23 @@ class Component extends DCLogic {
         escolher: () => this.lembrar({ ordemRanking: valor }),
         ...Base.segmento(ordem === valor)
       })),
+      legenda:
+        'Marca de referência: utilização ' +
+        PARAMETROS.reguaUso +
+        '% (Em dia) · engajados: alunos ' +
+        PARAMETROS.reguaAlunos +
+        '%, professores e servidores ' +
+        PARAMETROS.reguaProfessores +
+        '%' +
+        (todos ? ' (em Todos, média ponderada pelos implementados de cada perfil)' : ''),
       linhas: linhas.map((item, i) => {
         const t = item.u.total,
-          barras = [barra('uso', item.uso, t.utilizacao), barra('eng', item.eng, t.en)];
+          nome = item.u.local.nome,
+          reguaDaEscola = todos ? reguaDasContas(item.u.local.contas) : reguaDoPerfil(perfilDoRecorte),
+          barras = [
+            barra('uso', item.uso, t.utilizacao, t.implementados, PARAMETROS.reguaUso, nome),
+            barra('eng', item.eng, t.en, t.implementados, reguaDaEscola, nome)
+          ];
         return {
           posicao: i + 1 + 'º',
           nome: item.u.local.nome,
@@ -1376,7 +1454,10 @@ class Component extends DCLogic {
           utilizacaoCor: item.uso == null ? 'var(--texto-cinza-600)' : corDaUtilizacao(Math.round(item.uso)),
           engajados: numero(t.en),
           parteEngajados: percentual(item.eng),
-          engajadosCor: item.eng == null ? 'var(--texto-cinza-600)' : corDosEngajados(Math.round(item.eng))
+          engajadosCor:
+            item.eng == null
+              ? 'var(--texto-cinza-600)'
+              : corDosEngajados(Math.round(item.eng), Math.round(reguaDaEscola))
         };
       }),
       total: {
@@ -2338,7 +2419,7 @@ class Component extends DCLogic {
             faixas: faixasDeEstagio(total),
             utilizacao: total.uso + '%',
             engajados: total.engajados + '%',
-            engajadosCor: corDosEngajados(total.engajados),
+            engajadosCor: corDosEngajados(total.engajados, PARAMETROS.reguaAlunos),
             aulas: textoDasAulas(aulas),
             aulasCor: corDasAulas(aulas),
             aulasTitulo: aulas
@@ -2367,7 +2448,7 @@ class Component extends DCLogic {
                 alunos: numero(turma.total.n),
                 utilizacao: turma.total.uso + '%',
                 engajados: turma.total.engajados + '%',
-                engajadosCor: corDosEngajados(turma.total.engajados),
+                engajadosCor: corDosEngajados(turma.total.engajados, PARAMETROS.reguaAlunos),
                 aulas: textoDasAulas(turma.aulas),
                 aulasCor: corDasAulas(turma.aulas),
                 presenca: textoDaPresenca(turma.aulas),
@@ -2421,7 +2502,7 @@ class Component extends DCLogic {
             total: numero(doAno.n),
             celulas: FAIXAS.map(faixa => celula(doAno, faixa)),
             engajados: doAno.n ? doAno.engajados + '%' : '—',
-            engajadosCor: corDosEngajados(doAno.engajados),
+            engajadosCor: corDosEngajados(doAno.engajados, PARAMETROS.reguaAlunos),
             aulas: textoDasAulas(aulas),
             aulasCor: corDasAulas(aulas),
             aulasTitulo: aulas

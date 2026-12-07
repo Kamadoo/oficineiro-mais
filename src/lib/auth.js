@@ -1196,9 +1196,12 @@ window.FSM_AUTH =
         });
       },
       jornadaParametros() {
-        return chamar('/rest/v1/jornada_parametros?select=aulas_semana,dias_semana,periodo,autor_nome,atualizado_em', {
-          token: token()
-        }).then(r => (Array.isArray(r) && r[0]) || null);
+        return chamar(
+          '/rest/v1/jornada_parametros?select=aulas_semana,dias_semana,periodo,regua_utilizacao,regua_engajados_alunos,regua_engajados_professores,autor_nome,atualizado_em',
+          {
+            token: token()
+          }
+        ).then(r => (Array.isArray(r) && r[0]) || null);
       },
       cienteTratativas() {
         return chamar('/rest/v1/rpc/ciente_tratativas', { metodo: 'POST', token: token(), corpo: {} });
