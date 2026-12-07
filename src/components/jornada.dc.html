@@ -202,6 +202,67 @@
       </div>
       <div class="d-flex quebra-wrap gap-6-14 fs-12 cor-cinza-750"><sc-for list="{{ legendaDosEstagios }}" as="item" hint-placeholder-count="6"><span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:{{ item.cor }}"></span>{{ item.rotulo }}</span></sc-for></div>
     </section>
+    <sc-if value="{{ temRankingDasEscolas }}" hint-placeholder-val="{{ false }}">
+      <section style="background:var(--fundo-branco)" class="espaco-celular borda-cinza-110 raio-12 p-20 d-flex eixo-column gap-12 fundo-branco">
+        <div class="d-flex quebra-wrap alinha-baseline gap-6-12"><h3 class="m-0 fs-15">Ranking das escolas · utilização e engajados no mês</h3><span class="fs-12 cor-cinza-600">Só sobre os implementados. Visão do gerente.</span></div>
+        <div class="d-flex quebra-wrap alinha-center gap-8-14">
+          <span class="fs-12 cor-cinza-600">Perfil</span>
+          <div role="group" aria-label="Perfil do ranking" class="d-flex gap-2 fundo-cinza-70 raio-10 p-3 quebra-wrap"><sc-for list="{{ rankingDasEscolas.perfis }}" as="opcao" hint-placeholder-count="4"><button aria-pressed="{{ opcao.atual }}" onClick="{{ opcao.escolher }}" class="borda-0 raio-8 p-6-12 fs-13 fw-600 {{ opcao.classe }}" style="background:{{ opcao.fundo }};color:{{ opcao.cor }}">{{ opcao.rotulo }}</button></sc-for></div>
+          <span class="fs-12 cor-cinza-600">Classificar por</span>
+          <div role="group" aria-label="Classificar o ranking por" class="d-flex gap-2 fundo-cinza-70 raio-10 p-3 quebra-wrap"><sc-for list="{{ rankingDasEscolas.ordens }}" as="opcao" hint-placeholder-count="2"><button aria-pressed="{{ opcao.atual }}" onClick="{{ opcao.escolher }}" class="borda-0 raio-8 p-6-12 fs-13 fw-600 {{ opcao.classe }}" style="background:{{ opcao.fundo }};color:{{ opcao.cor }}">{{ opcao.rotulo }}</button></sc-for></div>
+        </div>
+        <sc-if value="{{ rankingDasEscolas.temLinhas }}" hint-placeholder-val="{{ true }}">
+          <div class="d-flex quebra-wrap gap-6-16 fs-12 cor-cinza-750">
+            <span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:var(--destaque-ciano-400)"></span>Utilização no mês</span>
+            <span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:var(--destaque-azul-645)"></span>Engajados</span>
+            <span class="d-flex alinha-center gap-6"><span class="d-flex" style="width:10px;height:16px;color:var(--destaque-laranja-520)"><svg aria-hidden="true" viewBox="0 0 10 16" width="10" height="16"><path d="M3.2 2.6a1.8 1.8 0 0 1 3.6 0v6.6a3.4 3.4 0 1 1-3.6 0z" style="fill:var(--fundo-branco)" stroke="currentColor" stroke-width="1.2"></path><circle cx="5" cy="12" r="2" fill="currentColor"></circle><rect x="4.3" y="5" width="1.4" height="6" rx="0.7" fill="currentColor"></rect></svg></span>Marca de referência: utilização 70% (Em dia) · engajados 30%</span>
+            <span class="d-flex alinha-center gap-6"><span class="w-10 h-10 raio-3 largura-fundo" style="background:linear-gradient(90deg,var(--destaque-ambar-510),var(--destaque-laranja-520))"></span>Passou da marca: a barra esquenta</span>
+          </div>
+          <div class="d-flex eixo-column">
+            <sc-for list="{{ rankingDasEscolas.linhas }}" as="linha" hint-placeholder-count="6">
+              <div class="empilha-celular d-grid gap-8-12 alinha-center p-8-0 borda-t-cinza-75" style="grid-template-columns:34px minmax(200px,300px) minmax(0,1fr)">
+                <span class="num-tabular-nums fs-15 fw-700 cor-cinza-600" style="font-family:'Inter',system-ui,sans-serif">{{ linha.posicao }}</span>
+                <span class="d-flex eixo-column gap-2"><b class="fs-13 lh-1p45">{{ linha.nome }}</b><span class="fs-12 cor-cinza-600">{{ linha.base }}</span></span>
+                <div class="d-flex eixo-column gap-6">
+                  <sc-for list="{{ linha.barras }}" as="barra" hint-placeholder-count="2">
+                    <div class="d-grid gap-8 alinha-center" style="grid-template-columns:minmax(0,1fr) 44px 52px">
+                      <div role="img" aria-label="{{ barra.aria }}" class="raio-4 fundo-cinza-90" style="position:relative;height:12px">
+                        <div class="raio-4 largura-fundo" style="position:absolute;left:0;top:0;bottom:0;width:{{ barra.largura }};background:{{ barra.cor }}"></div>
+                        <sc-if value="{{ barra.quente }}" hint-placeholder-val="{{ false }}"><div class="largura-fundo" style="position:absolute;top:0;bottom:0;left:{{ barra.marca }};width:{{ barra.quenteLargura }};border-radius:0 4px 4px 0;background-image:linear-gradient(90deg,var(--destaque-ambar-510),var(--destaque-laranja-520));background-repeat:no-repeat;background-size:{{ barra.quenteTamanho }}"></div></sc-if>
+                        <span style="position:absolute;top:-2px;bottom:-2px;left:{{ barra.marca }};border-left:2px dashed var(--texto-cinza-750);opacity:0.7"></span>
+                        <span class="d-flex" style="position:absolute;top:50%;left:{{ barra.marca }};transform:translate(-50%,-50%);width:12px;height:18px;color:{{ barra.termometroCor }}"><svg aria-hidden="true" viewBox="0 0 10 16" width="12" height="18"><path d="M3.2 2.6a1.8 1.8 0 0 1 3.6 0v6.6a3.4 3.4 0 1 1-3.6 0z" style="fill:var(--fundo-branco)" stroke="currentColor" stroke-width="1.2"></path><circle cx="5" cy="12" r="2" fill="currentColor"></circle><rect x="4.3" y="5" width="1.4" height="6" rx="0.7" fill="currentColor"></rect></svg></span>
+                      </div>
+                      <span class="num-tabular-nums texto-right fs-13 fw-600" style="font-family:'Inter',system-ui,sans-serif;color:{{ barra.valorCor }}">{{ barra.valor }}</span>
+                      <span class="num-tabular-nums texto-right fs-12 cor-cinza-600" style="font-family:'Inter',system-ui,sans-serif">{{ barra.quantidade }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <details class="fs-13">
+            <summary class="cursor-pointer fs-12 fw-600 cor-cinza-750">Ver em tabela</summary>
+            <div class="rolagem-x-auto m-0-n4">
+              <div class="min-w-900 d-flex eixo-column p-0-4">
+                <div class="d-grid gap-8 alinha-end fs-11 fw-600 cor-cinza-600 caixa-uppercase ls-0p03em p-8-0" style="grid-template-columns:44px minmax(200px,2fr) 70px 100px 130px 100px 80px 80px 90px">
+                  <span class="texto-right">#</span><span>Escola</span><span>Carteira</span><span class="texto-right">Implementados</span><span class="texto-right">% implementados</span><span class="texto-right">Utilizaram no mês</span><span class="texto-right">Utilização</span><span class="texto-right">Engajados</span><span class="texto-right">% engajados</span>
+                </div>
+                <sc-for list="{{ rankingDasEscolas.linhas }}" as="linha" hint-placeholder-count="6">
+                  <div class="d-grid gap-8 alinha-center fs-13 p-6-0 borda-t-cinza-75 num-tabular-nums" style="grid-template-columns:44px minmax(200px,2fr) 70px 100px 130px 100px 80px 80px 90px">
+                    <b class="texto-right">{{ linha.posicao }}</b><span>{{ linha.nome }}</span><span>{{ linha.carteira }}</span><span class="texto-right">{{ linha.implementados }}</span><span class="texto-right">{{ linha.parteImplementados }} <span class="fs-12 cor-cinza-600">{{ linha.deCriados }}</span></span><span class="texto-right">{{ linha.utilizaram }}</span><span class="texto-right fw-600" style="color:{{ linha.utilizacaoCor }}">{{ linha.utilizacao }}</span><span class="texto-right">{{ linha.engajados }}</span><span class="texto-right fw-600" style="color:{{ linha.engajadosCor }}">{{ linha.parteEngajados }}</span>
+                  </div>
+                </sc-for>
+                <div class="d-grid gap-8 alinha-center fs-13 fw-700 p-6-0 borda-t-cinza-75 num-tabular-nums" style="grid-template-columns:44px minmax(200px,2fr) 70px 100px 130px 100px 80px 80px 90px">
+                  <span></span><span>{{ rankingDasEscolas.total.rotulo }}</span><span></span><span class="texto-right">{{ rankingDasEscolas.total.implementados }}</span><span class="texto-right">{{ rankingDasEscolas.total.parteImplementados }} <span class="fs-12 fw-400 cor-cinza-600">{{ rankingDasEscolas.total.deCriados }}</span></span><span class="texto-right">{{ rankingDasEscolas.total.utilizaram }}</span><span class="texto-right">{{ rankingDasEscolas.total.utilizacao }}</span><span class="texto-right">{{ rankingDasEscolas.total.engajados }}</span><span class="texto-right">{{ rankingDasEscolas.total.parteEngajados }}</span>
+                </div>
+              </div>
+            </div>
+          </details>
+          <span class="fs-12 cor-cinza-600 lh-1p45">Utilização = acessaram no mês ÷ implementados. Engajados = atingiram a meta do perfil no mês ÷ implementados. % implementados é a referência da base (implementados ÷ criados). Empate: desempata pela outra métrica, depois pelo número de implementados e pelo nome. Só unidades escolares; a sede e as unidades administrativas ficam fora.</span>
+        </sc-if>
+        <sc-if value="{{ rankingDasEscolas.vazio }}" hint-placeholder-val="{{ false }}"><span class="fs-13 cor-cinza-600">Nenhuma escola no recorte.</span></sc-if>
+      </section>
+    </sc-if>
     <section style="background:var(--fundo-branco)" class="espaco-celular borda-cinza-110 raio-12 p-20 d-flex eixo-column gap-12 fundo-branco">
       <div class="d-flex quebra-wrap alinha-baseline gap-6-12"><h3 class="m-0 fs-15">Evolução mensal</h3><span class="fs-12 cor-cinza-600">{{ evolucao.nota }}</span></div>
       <sc-if value="{{ evolucao.temMeses }}" hint-placeholder-val="{{ false }}">
@@ -708,13 +769,12 @@ const COR_DO_TEXTO = {
 const ESTAGIOS = {
   en: ['Engajado', 'var(--texto-verde-700)'],
   ev: ['Em evolução', 'var(--texto-ciano-660)'],
-  bx: ['Baixo uso', 'var(--texto-ambar-660)'],
   sm: ['Em uso, sem contagem de dias', 'var(--texto-azul-640)'],
   sr: ['Sem uso no mês', 'var(--texto-cinza-600)'],
   nv: ['Não implementado', 'var(--texto-indigo-360)']
 };
 // Estágios exibidos, como no mockup; "em uso, sem contagem" (sm) só acontece sem o arquivo de dias de acesso.
-const ORDEM_DOS_ESTAGIOS = ['en', 'ev', 'bx', 'sr', 'nv'];
+const ORDEM_DOS_ESTAGIOS = ['en', 'ev', 'sr', 'nv'];
 const SEMAFOROS = {
   critico: ['Crítico', 'var(--texto-vermelho-600)', 'var(--fundo-vermelho-50)'],
   atencao: ['Atenção', 'var(--texto-ambar-745)', 'var(--fundo-ambar-80)'],
@@ -744,6 +804,11 @@ const PARAMETROS = { aulas: 1, dias: 3, periodo: 'auto', janela: DIAS_DA_JANELA 
 const MINIMO_PARA_SEMAFORO = 10;
 const DIAS_DE_STATUS_CONCLUIDO = 14;
 const VISITAS_SUGERIDAS = 3;
+const MESES_DA_EVOLUCAO = 6;
+const BARRAS_DO_RANKING = {
+  uso: ['Utilização no mês', 'var(--destaque-ciano-400)', 70, p => corDaUtilizacao(p)],
+  eng: ['Engajados', 'var(--destaque-azul-645)', 30, p => corDosEngajados(p)]
+};
 const DIAS_DE_DESCARTE = 14;
 const DIAS_SEM_VISITA_PROXIMA = 7;
 const DIAS_PARA_SUGERIR = 10;
@@ -762,7 +827,7 @@ const VISOES_DA_LISTA = {
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const regrasDaJornada = () => [
   'Período de análise: o mês da data da leitura, do dia 1º ao último dia (30 ou 31). O mês conta como 4 semanas; com o mês em andamento, as metas são proporcionais aos dias já passados, arredondadas para cima.',
-  'Implementados: já acessaram ao menos uma vez. Utilização: acessaram pelo menos 1 vez no mês. Sem uso no mês: implementados que não acessaram no mês.',
+  'Implementados: já acessaram ao menos uma vez (% dos criados). Utilização: acessaram pelo menos 1 vez no mês (% dos implementados). Sem uso no mês: implementados que não acessaram no mês (% dos implementados).',
   'Engajado: aluno com ' +
     PARAMETROS.aulas +
     (PARAMETROS.aulas === 1 ? ' acesso' : ' acessos') +
@@ -772,14 +837,14 @@ const regrasDaJornada = () => [
     PARAMETROS.dias +
     ' dias por semana (' +
     PARAMETROS.dias * SEMANAS_NO_MES +
-    ' no mês fechado). Em evolução: acessou no mês com pelo menos 1/3 da meta. Baixo uso: abaixo de 1/3 da meta. % de engajados sobre os implementados.',
+    ' no mês fechado). Em evolução: acessou no mês e não atingiu a meta. Engajados e em evolução em % dos implementados.',
   'Acessos no mês: exatos quando o arquivo Dias de Acesso vem filtrado no mês ou o primeiro acesso foi no mês; senão, estimados pelo ritmo dos dias de acesso no período do arquivo (hoje: ' +
     PERIODOS[PARAMETROS.janela ? (PARAMETROS.janela === 30 ? '30d' : '6m') : 'mes'].toLowerCase() +
     (PARAMETROS.periodo === 'auto' ? ', identificado automaticamente' : ', definido pelo gerente') +
     '). Em uso, sem contagem: acessou no mês, mas o arquivo não trouxe os dias de acesso.',
   'Aulas da turma: previstas = aulas lançadas na agenda dos oficineiros para a turma no mês; realizadas = registradas como realizadas. Execução = realizadas ÷ previstas até a data da leitura. Presença na máquina = acessos dos alunos no mês (no máximo um por aula realizada) ÷ (alunos × aulas realizadas).',
-  'Semáforo (todos os perfis, no mês): Crítico com utilização abaixo de 40% ou sem uso (sem uso no mês + nunca acessou) a partir de 50% dos criados; Atenção com utilização abaixo de 60%, sem uso a partir de 30% ou execução das aulas abaixo de 60%; os demais, Em dia.',
-  'Prioridade de visita (0 a 100) = 40 × (1 − utilização) + 25 × sem uso + 15 × (1 − engajados ÷ medidos) + 10 × queda da utilização em 7 dias ÷ 10 pontos (até 1) + 10 × dias desde a última visita registrada ÷ 30 (até 1; sem registro conta 1); metade para unidades com menos de 10 usuários.',
+  'Semáforo (todos os perfis, no mês), sobre os implementados: Crítico com utilização abaixo de 50% ou sem implementados; Atenção de 50% a 69%; Em dia a partir de 70%. Na carteira, a mesma regra sobre a soma das escolas. Sem uso e execução das aulas não mudam o semáforo.',
+  'Prioridade de visita (0 a 100) = 40 × (1 − utilização ÷ criados) + 25 × (sem uso no mês + nunca acessou) ÷ criados + 15 × (1 − engajados ÷ medidos) + 10 × queda da utilização em 7 dias ÷ 10 pontos (até 1) + 10 × dias desde a última visita registrada ÷ 30 (até 1; sem registro conta 1); metade para unidades com menos de 10 usuários.',
   'Sugestões de visita: escolas de maior prioridade sem visita nos próximos 7 dias e sem status Concluída ou descarte há menos de 14 dias, em dia útil dos próximos 10 dias sem outra visita agendada (a visita ocupa o dia inteiro), no máximo uma por dia.'
 ];
 const TEXTOS = {
@@ -804,6 +869,7 @@ const PADRAO = {
   perfil: 'todos',
   lotacao: 'todas',
   ordem: 'prio',
+  ordemRanking: 'uso',
   busca: '',
   escola: '',
   buscaConta: '',
@@ -842,7 +908,7 @@ const avisoDePerfil = conta =>
 const GRUPOS_DE_TRATAR = [
   ['nv', 'Não implementados', c => c.estagio === 'nv'],
   ['sr', 'Sem uso no mês', c => c.estagio === 'sr'],
-  ['ne', 'Não engajados', c => c.estagio === 'ev' || c.estagio === 'bx' || c.estagio === 'sm']
+  ['ne', 'Não engajados', c => c.estagio === 'ev' || c.estagio === 'sm']
 ];
 const ACOES_DE_TRATAR = {
   saiu: [
@@ -906,11 +972,11 @@ const estagioDe = (conta, data) => {
   if (!acessouNoMes(conta, data)) return 'sr';
   if (!conta.diasDeUso) return 'sm';
   const meta = metaDoMes(conta.perfil, data);
-  return conta.usos >= meta ? 'en' : conta.usos * 3 >= meta ? 'ev' : 'bx';
+  return conta.usos >= meta ? 'en' : 'ev';
 };
 const parcela = (parte, todo) => (todo ? Math.round((parte / todo) * 100) : 0);
 const contar = contas => {
-  const total = { Q: 0, M: 0, F: 0, S: 0, N: 0, en: 0, ev: 0, bx: 0, sm: 0, sr: 0, nv: 0, n: contas.length };
+  const total = { Q: 0, M: 0, F: 0, S: 0, N: 0, en: 0, ev: 0, sm: 0, sr: 0, nv: 0, n: contas.length };
   contas.forEach(conta => {
     total[faixaDe(conta.diasSemAcesso)]++;
     total[conta.estagio]++;
@@ -918,8 +984,9 @@ const contar = contas => {
   total.implementados = total.n - total.nv;
   total.utilizacao = total.n - total.nv - total.sr;
   total.engajados = parcela(total.en, total.implementados);
-  total.uso = parcela(total.utilizacao, total.n);
-  total.usoDosImplementados = parcela(total.utilizacao, total.implementados);
+  total.uso = parcela(total.utilizacao, total.implementados);
+  total.usoDosCriados = parcela(total.utilizacao, total.n);
+  total.usoDosImplementados = total.uso;
   total.risco = parcela(total.sr + total.nv, total.n);
   return total;
 };
@@ -933,8 +1000,8 @@ const contarGrupos = grupos => {
   });
   total.implementados = total.n - total.nv;
   total.utilizacao = total.n - total.nv - total.sr;
-  total.uso = parcela(total.utilizacao, total.n);
-  total.usoDosImplementados = parcela(total.utilizacao, total.implementados);
+  total.uso = parcela(total.utilizacao, total.implementados);
+  total.usoDosImplementados = total.uso;
   total.engajados = parcela(total.en, total.implementados);
   return total;
 };
@@ -1018,18 +1085,17 @@ const celula = (total, faixa) => {
   };
 };
 const corDosEngajados = engajados =>
-  engajados >= 30 ? 'var(--texto-verde-700)' : engajados >= 15 ? 'var(--texto-ambar-660)' : 'var(--texto-vermelho-600)';
-const semaforoDe = (total, aulas) => {
-  const uso = total.n ? (total.utilizacao * 100) / total.n : 0,
-    risco = total.n ? ((total.sr + total.nv) * 100) / total.n : 0;
-  if (uso < 40 || risco >= 50) return 'critico';
-  const execucao = aulas && aulas.pa ? (aulas.re * 100) / aulas.pa : null;
-  if (uso < 60 || risco >= 30 || (execucao != null && execucao < 60)) return 'atencao';
-  return 'em_dia';
+  engajados >= 30 ? 'var(--texto-verde-700)' : engajados >= 20 ? 'var(--texto-cinza-750)' : 'var(--texto-vermelho-600)';
+const corDaUtilizacao = uso =>
+  uso >= 70 ? 'var(--texto-verde-700)' : uso >= 50 ? 'var(--texto-cinza-750)' : 'var(--texto-vermelho-600)';
+const semaforoDe = total => {
+  if (!total.implementados) return 'critico';
+  const uso = (total.utilizacao * 100) / total.implementados;
+  return uso < 50 ? 'critico' : uso < 70 ? 'atencao' : 'em_dia';
 };
 const prioridadeDe = (total, diasSemVisita, queda) => {
   if (!total.n) return 0;
-  const medidos = total.en + total.ev + total.bx,
+  const medidos = total.en + total.ev,
     engajamento = medidos ? total.en / medidos : 0.5,
     visita = diasSemVisita == null ? 1 : Math.min(1, diasSemVisita / 30);
   let pontos =
@@ -1054,7 +1120,6 @@ const motivosDe = (total, aulas) => {
         plural(aulas.pa, 'aula prevista', 'aulas previstas') +
         ' até hoje'
     );
-  if (total.bx) motivos.push(numero(total.bx) + ' com baixo uso');
   return motivos.slice(0, 3);
 };
 const rotuloDoMes = data => MESES[Number(data.slice(5, 7)) - 1] + '/' + data.slice(2, 4);
@@ -1220,6 +1285,111 @@ class Component extends DCLogic {
     };
     this.preparo = incompleto ? null : preparo;
     return preparo;
+  }
+  rankingDasEscolas(unidades, memoria) {
+    const ordem = memoria.ordemRanking === 'eng' ? 'eng' : 'uso',
+      outra = ordem === 'eng' ? 'uso' : 'eng',
+      ou = valor => (valor == null ? -1 : valor);
+    const linhas = unidades
+      .filter(u => ehEscola(u.local.nome))
+      .map(u => ({
+        u,
+        uso: u.total.implementados ? (u.total.utilizacao * 100) / u.total.implementados : null,
+        eng: u.total.implementados ? (u.total.en * 100) / u.total.implementados : null
+      }))
+      .sort(
+        (a, b) =>
+          ou(b[ordem]) - ou(a[ordem]) ||
+          ou(b[outra]) - ou(a[outra]) ||
+          b.u.total.implementados - a.u.total.implementados ||
+          a.u.local.nome.localeCompare(b.u.local.nome, 'pt-BR')
+      );
+    const barra = (codigo, p, quantidade) => {
+      const [rotulo, cor, marca, corDoValor] = BARRAS_DO_RANKING[codigo],
+        passou = p != null && p > marca,
+        valor = p == null ? '–' : Math.round(p) + '%';
+      return {
+        largura: (p == null ? 0 : Math.max(0.5, Math.min(p, marca))) + '%',
+        cor,
+        quente: passou,
+        quenteLargura: (passou ? p - marca : 0) + '%',
+        quenteTamanho: (passou ? (100 * (100 - marca)) / (p - marca) : 100) + '% 100%',
+        marca: marca + '%',
+        termometroCor: p != null && p >= marca ? 'var(--destaque-laranja-520)' : 'var(--texto-cinza-600)',
+        valor,
+        valorCor: p == null ? 'var(--texto-cinza-600)' : corDoValor(Math.round(p)),
+        quantidade: numero(quantidade),
+        aria: rotulo + ': ' + valor + ', ' + plural(quantidade, 'usuário', 'usuários') + ' · marca de ' + marca + '%'
+      };
+    };
+    const percentual = p => (p == null ? '–' : Math.round(p) + '%');
+    const soma = chave => linhas.reduce((s, item) => s + item.u.total[chave], 0),
+      criados = soma('n'),
+      implementados = soma('implementados'),
+      utilizaram = soma('utilizacao'),
+      engajados = soma('en');
+    return {
+      temLinhas: linhas.length > 0,
+      vazio: !linhas.length,
+      perfis: [
+        ['todos', 'Todos'],
+        ['A', 'Alunos'],
+        ['P', 'Professores'],
+        ['S', 'Servidores']
+      ].map(([valor, rotulo]) => ({
+        rotulo,
+        atual: memoria.perfil === valor ? 'true' : 'false',
+        escolher: () => this.lembrar({ perfil: valor }),
+        ...Base.segmento(memoria.perfil === valor)
+      })),
+      ordens: [
+        ['uso', 'Utilização no mês'],
+        ['eng', 'Engajados']
+      ].map(([valor, rotulo]) => ({
+        rotulo,
+        atual: ordem === valor ? 'true' : 'false',
+        escolher: () => this.lembrar({ ordemRanking: valor }),
+        ...Base.segmento(ordem === valor)
+      })),
+      linhas: linhas.map((item, i) => {
+        const t = item.u.total,
+          barras = [barra('uso', item.uso, t.utilizacao), barra('eng', item.eng, t.en)];
+        return {
+          posicao: i + 1 + 'º',
+          nome: item.u.local.nome,
+          carteira: item.u.local.carteira || '—',
+          base:
+            (item.u.local.carteira || '—') +
+            ' · ' +
+            numero(t.implementados) +
+            ' implementados (' +
+            parcela(t.implementados, t.n) +
+            '% de ' +
+            numero(t.n) +
+            ')',
+          barras: ordem === 'eng' ? barras.reverse() : barras,
+          implementados: numero(t.implementados),
+          parteImplementados: parcela(t.implementados, t.n) + '%',
+          deCriados: 'de ' + numero(t.n),
+          utilizaram: numero(t.utilizacao),
+          utilizacao: percentual(item.uso),
+          utilizacaoCor: item.uso == null ? 'var(--texto-cinza-600)' : corDaUtilizacao(Math.round(item.uso)),
+          engajados: numero(t.en),
+          parteEngajados: percentual(item.eng),
+          engajadosCor: item.eng == null ? 'var(--texto-cinza-600)' : corDosEngajados(Math.round(item.eng))
+        };
+      }),
+      total: {
+        rotulo: 'Total (' + plural(linhas.length, 'escola', 'escolas') + ')',
+        implementados: numero(implementados),
+        parteImplementados: parcela(implementados, criados) + '%',
+        deCriados: 'de ' + numero(criados),
+        utilizaram: numero(utilizaram),
+        utilizacao: parcela(utilizaram, implementados) + '%',
+        engajados: numero(engajados),
+        parteEngajados: parcela(engajados, implementados) + '%'
+      }
+    };
   }
   copiar(texto, aviso) {
     const pronto = () => this.lembrar({ copia: aviso });
@@ -1655,7 +1825,7 @@ class Component extends DCLogic {
           aulas = memoria.filtroAno !== 'todos' ? aulasDe(local, memoria.filtroAno) : aulasDaEscola,
           diasSemVisita = diasDesde(jornada.ultimaVisitaDaEscola ? jornada.ultimaVisitaDaEscola(local.id) : ''),
           antes = anterior && anterior[local.id] ? contar(contasDe(anterior[local.id])) : null,
-          queda = antes && antes.n ? Math.max(0, antes.uso - total.uso) : 0;
+          queda = antes && antes.n ? Math.max(0, antes.usoDosCriados - total.usoDosCriados) : 0;
         return {
           local,
           total,
@@ -1665,7 +1835,7 @@ class Component extends DCLogic {
           anosComAlunos: Object.keys(alunosPorAno(local.contas)).length,
           diasSemVisita,
           queda,
-          semaforo: semaforoDe(todosOsPerfis, aulasDaEscola),
+          semaforo: semaforoDe(todosOsPerfis),
           pontos: prioridadeDe(total, diasSemVisita, queda),
           motivos: motivosDe(todosOsPerfis, aulasDaEscola),
           status: statusPorEscola[local.id] || null,
@@ -1728,7 +1898,12 @@ class Component extends DCLogic {
       const dela = todasAsUnidades.filter(u => u.local.carteira === carteira),
         total = contar([].concat(...dela.map(u => contasDe(u.local)))),
         aulas = aulasDaAgenda ? somarAulas(dela.map(u => u.aulasDaEscola)) : null;
-      return { unidades: dela, total, aulas, semaforo: semaforoDe(total, aulas) };
+      return {
+        unidades: dela,
+        total,
+        aulas,
+        semaforo: semaforoDe(contar([].concat(...dela.map(u => u.local.contas))))
+      };
     };
     const carteiraAberta = porCarteira ? memoria.carteiraVista : jornada.carteiraPropria || carteiras[0] || '';
     const listaDeCarteiras = porCarteira && !carteiraAberta;
@@ -1792,7 +1967,12 @@ class Component extends DCLogic {
             numero(total.implementados) + ' já acessaram',
             'var(--texto-ciano-660)'
           ],
-          ['Utilização', total.uso + '%', numero(total.utilizacao) + ' acessaram no mês', 'var(--destaque-azul-500)'],
+          [
+            'Utilização',
+            total.uso + '%',
+            numero(total.utilizacao) + ' acessaram no mês, de ' + numero(total.implementados) + ' implementados',
+            'var(--destaque-azul-500)'
+          ],
           [
             'Engajados',
             total.engajados + '%',
@@ -2061,6 +2241,7 @@ class Component extends DCLogic {
         )
       )
       .filter(cartao => cartao.total !== plural(0, 'usuário', 'usuários'));
+    const rankingDasEscolas = this.props.perfil === 'gerente' ? this.rankingDasEscolas(unidades, memoria) : null;
     const porNome = todasAsUnidades.slice().sort((a, b) => a.local.nome.localeCompare(b.local.nome, 'pt-BR'));
     const doFiltroDeEscola =
       memoria.filtroEscola !== 'todas' ? porNome.find(u => String(u.local.id) === memoria.filtroEscola) : null;
@@ -2297,7 +2478,7 @@ class Component extends DCLogic {
           {
             titulo: 'Utilização',
             valor: total.uso + '%',
-            nota: numero(total.utilizacao) + ' acessaram no mês',
+            nota: numero(total.utilizacao) + ' acessaram no mês, de ' + numero(total.implementados) + ' implementados',
             cor: 'var(--destaque-azul-500)',
             valorCor: 'var(--texto-ciano-850)'
           },
@@ -2646,7 +2827,12 @@ class Component extends DCLogic {
             plural(u.anosComAlunos, 'ano com alunos', 'anos com alunos'),
             'var(--destaque-ciano-880)'
           ],
-          ['Utilização', total.uso + '%', numero(total.utilizacao) + ' acessaram no mês', 'var(--destaque-azul-500)'],
+          [
+            'Utilização',
+            total.uso + '%',
+            numero(total.utilizacao) + ' acessaram no mês, de ' + numero(total.implementados) + ' implementados',
+            'var(--destaque-azul-500)'
+          ],
           [
             'Engajados',
             total.engajados + '%',
@@ -2810,16 +2996,20 @@ class Component extends DCLogic {
       temMais: ordenadasDaLista.length > memoria.limiteLista,
       mostrarMais: () => this.lembrar({ limiteLista: memoria.limiteLista + 100 })
     };
-    const totaisDoMes = meses.map(data => ({
-      data,
-      total: contarGrupos(
-        [].concat(
-          ...Object.values(porMes[data])
-            .filter(local => noFiltro(local) && (memoria.carteira === 'todos' || local.carteira === memoria.carteira))
-            .map(gruposDe)
+    const mesDaLeitura = (dataDaBase || '').slice(0, 7);
+    const totaisDoMes = meses
+      .filter(data => !mesDaLeitura || data.slice(0, 7) <= mesDaLeitura)
+      .slice(-MESES_DA_EVOLUCAO)
+      .map(data => ({
+        data,
+        total: contarGrupos(
+          [].concat(
+            ...Object.values(porMes[data])
+              .filter(local => noFiltro(local) && (memoria.carteira === 'todos' || local.carteira === memoria.carteira))
+              .map(gruposDe)
+          )
         )
-      )
-    }));
+      }));
     const maiorDoMes = Math.max(1, ...totaisDoMes.map(item => item.total.n));
     const barraDoMes = (valor, cor, rotulo) => ({
       altura: Math.max(2, Math.round((valor / maiorDoMes) * 100)) + '%',
@@ -2830,7 +3020,7 @@ class Component extends DCLogic {
       temMeses: totaisDoMes.length > 0,
       nota:
         totaisDoMes.length > 1
-          ? 'Usuários por mês, só nos meses com leitura salva (última leitura de cada mês), na mesma escala. Implementados em % dos criados; utilização e engajados em % dos implementados do mês.'
+          ? 'Últimos 6 meses, até o mês da leitura. Usuários por mês, na mesma escala, só nos meses com leitura salva (última leitura de cada mês). Implementados acumulados desde o início, em % dos criados; utilização e engajados em % dos implementados do mês.'
           : 'A evolução aparece a partir da segunda base mensal carregada; as bases anteriores ficam guardadas.',
       meses: totaisDoMes.map(({ data, total }) => ({
         rotulo: rotuloDoMes(data),
@@ -3052,6 +3242,8 @@ class Component extends DCLogic {
       legendaDosEstagios: ORDEM_DOS_ESTAGIOS.map(codigo => ({ rotulo: ESTAGIOS[codigo][0], cor: ESTAGIOS[codigo][1] })),
       cartoesPorCarteira,
       cartoesPorPerfil,
+      temRankingDasEscolas: !!rankingDasEscolas,
+      rankingDasEscolas: rankingDasEscolas || {},
       estagios: ORDEM_DOS_ESTAGIOS.map(codigo => ({
         rotulo: ESTAGIOS[codigo][0],
         cor: ESTAGIOS[codigo][1],
