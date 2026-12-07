@@ -155,10 +155,29 @@
         class="h-36 borda-0 fundo-vermelho-600 cor-branco raio-8 p-0-14 fs-13 fw-600">Cancelar a visita</button><button
         onClick="{{ visita.voltar }}"
         class="h-36 borda-cinza-160 fundo-branco raio-8 p-0-14 fs-13 fw-600 cor-ciano-850 botao-secundario">Manter</button></div></div></sc-if>
+      <sc-if value="{{ visita.editando }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Editar visita"
+        class="fundo-cinza-20 raio-10 p-14 d-flex eixo-column gap-10"><div class="empilha-celular d-grid colunas-1fr-1fr gap-10"><label
+        class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Nova data *</span><input id="vd-data" type="date"
+        value="{{ visita.novaData }}" min="{{ dataMinima }}" max="{{ dataMaxima }}" onChange="{{ visita.escolherData }}"
+        class="h-40 borda-cinza-160 raio-8 p-0-10 fs-14"></input></label><label class="d-flex eixo-column gap-6"><span
+        class="fs-12 cor-cinza-600 fw-600">Horário</span><input id="vd-hora" type="time" value="{{ visita.novaHora }}"
+        onChange="{{ visita.escolherHora }}" class="h-40 borda-cinza-160 raio-8 p-0-10 fs-14"></input></label></div><label
+        class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Motivo *</span><input id="vd-motivo"
+        value="{{ visita.motivo }}" onChange="{{ visita.escreverMotivo }}" maxlength="300"
+        placeholder="ex.: data digitada errada" class="h-40 borda-cinza-160 raio-8 p-0-12 fs-14"></input></label><sc-if
+        value="{{ visita.temErroEdicao }}" hint-placeholder-val="{{ false }}"><div role="alert"
+        class="fundo-vermelho-50 cor-vermelho-720 raio-10 p-12-14 fs-13">{{ visita.erroEdicao }}</div></sc-if><div
+        class="d-flex gap-8 quebra-wrap"><button onClick="{{ visita.salvarEdicao }}" disabled="{{ salvando }}"
+        style="background:var(--destaque-ciano-660)"
+        class="h-36 borda-0 cor-branco raio-8 p-0-14 fs-13 fw-600 fundo-ciano-660">{{ visita.salvarEdicaoRotulo }}</button><button
+        onClick="{{ visita.voltarEdicao }}"
+        class="h-36 borda-cinza-160 fundo-branco raio-8 p-0-14 fs-13 fw-600 cor-ciano-850 botao-secundario">Voltar</button></div></div></sc-if>
     </div>
     <div class="borda-t-cinza-110 d-flex justifica-flex-end gap-8 rodape-gaveta"><sc-if
       value="{{ visita.podeCancelar }}" hint-placeholder-val="{{ false }}"><button onClick="{{ visita.perguntar }}"
-      class="h-40 borda-cinza-160 fundo-branco raio-8 p-0-14 fs-14 fw-600 cor-vermelho-600 mr-auto botao-secundario">Cancelar visita</button></sc-if><button
+      class="h-40 borda-cinza-160 fundo-branco raio-8 p-0-14 fs-14 fw-600 cor-vermelho-600 mr-auto botao-secundario">Cancelar visita</button></sc-if><sc-if
+      value="{{ visita.podeEditar }}" hint-placeholder-val="{{ false }}"><button onClick="{{ visita.editar }}"
+      class="h-40 borda-cinza-160 fundo-branco raio-8 p-0-14 fs-14 fw-600 cor-ciano-850 botao-secundario">Editar</button></sc-if><button
       style="background:var(--destaque-ciano-660)" onClick="{{ fecharVisita }}"
       class="h-40 borda-0 cor-branco raio-8 p-0-16 fs-14 fw-600 fundo-ciano-660">Fechar</button></div>
   </aside>

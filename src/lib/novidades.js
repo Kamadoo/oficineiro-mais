@@ -238,6 +238,13 @@ window.FSM_NOVIDADES =
         perfis: ['gerente'],
         texto:
           'No ranking das escolas, passe o mouse sobre a barra para ver quantidade, base e percentual, com a referência de cada escola.'
+      },
+      {
+        id: 40,
+        data: '2026-12-07',
+        perfis: ['gerente'],
+        texto:
+          'Visita vinculada à agenda do analista agora pode ser editada: abra a visita e use Editar para mudar a data ou o horário.'
       }
     ];
 
