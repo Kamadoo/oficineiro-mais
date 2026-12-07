@@ -210,6 +210,20 @@ window.FSM_NOVIDADES =
         perfis: ['analista'],
         texto:
           'Esqueceu de encerrar a presença na escola? Em Início, use "Esqueci de encerrar na escola" e informe o horário de saída e o motivo.'
+      },
+      {
+        id: 36,
+        data: '2026-12-07',
+        perfis: ['analista', 'gerente'],
+        texto:
+          'Na Jornada do Usuário, o semáforo e a utilização passam a contar sobre os implementados, o estágio Baixo uso deixa de existir e a evolução mensal mostra os últimos 6 meses.'
+      },
+      {
+        id: 37,
+        data: '2026-12-07',
+        perfis: ['gerente'],
+        texto:
+          'Novo ranking das escolas na Visão geral da Jornada, com utilização e engajados no mês, filtro por perfil e tabela.'
       }
     ];
 
