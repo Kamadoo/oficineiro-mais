@@ -258,6 +258,13 @@ window.FSM_NOVIDADES =
         data: '2026-12-15',
         perfis: ['analista'],
         texto: 'No Onboarding, Desfazer baixa agora pede confirmação antes de devolver o usuário para as pendências.'
+      },
+      {
+        id: 43,
+        data: '2026-12-15',
+        perfis: TODOS,
+        texto:
+          'Encontrou um erro? Use Reportar problema, no fim do menu lateral: descreva o que aconteceu e anexe uma foto ou um vídeo da tela.'
       }
     ];
 

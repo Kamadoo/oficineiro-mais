@@ -183,6 +183,14 @@
   "gerente": "recusado",
   "oficineiro": "recusado"
  },
+ "anexos_vencidos()": {
+  "administrador": "aceito",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
  "aprovar_relatorio(p_id bigint)": {
   "administrador": "recusado",
   "analista": "recusado",
@@ -271,6 +279,14 @@
   "gerente": "recusado",
   "oficineiro": "recusado"
  },
+ "confirmar_relato_problema(p_id bigint)": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
  "contas_gestao()": {
   "administrador": "aceito",
   "analista": "recusado",
@@ -320,6 +336,14 @@
   "oficineiro": "recusado"
  },
  "copiar_semana_grade(p_origem date, p_destinos date[])": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
+ "criar_relato_problema(p_descricao text, p_tela text, p_navegador text, p_versao text, p_anexos jsonb)": {
   "administrador": "recusado",
   "analista": "recusado",
   "coordenador": "recusado",
@@ -519,6 +543,14 @@
   "gerente": "aceito",
   "oficineiro": "aceito"
  },
+ "marcar_anexos_apagados(p_ids bigint[])": {
+  "administrador": "aceito",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
+ },
  "marcar_novidade_vista(p_novidade integer)": {
   "administrador": "aceito",
   "analista": "aceito",
@@ -638,6 +670,14 @@
   "direcao": "aceito",
   "gerente": "aceito",
   "oficineiro": "aceito"
+ },
+ "mudar_relato_problema(p_id bigint, p_estado text, p_nota text)": {
+  "administrador": "recusado",
+  "analista": "recusado",
+  "coordenador": "recusado",
+  "direcao": "recusado",
+  "gerente": "recusado",
+  "oficineiro": "recusado"
  },
  "nomes_da_escola()": {
   "administrador": "recusado",

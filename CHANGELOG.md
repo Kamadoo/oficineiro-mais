@@ -2,6 +2,12 @@
 
 ## Próxima versão
 
+### Reportar problema
+
+- Botão discreto "Reportar problema", com ícone de inseto, no fim do menu lateral de todos os perfis. Abre uma janela para descrever o erro, com 1 a 3 fotos ou vídeos obrigatórios (JPG, PNG, WEBP, MP4, MOV ou WEBM, até 50 MB cada). A tela, a versão e o navegador vão junto automaticamente.
+- O Administrador ganha a tela "Problemas reportados": lê cada relato, abre as fotos e os vídeos no próprio site e marca como em análise, resolvido ou descartado, com nota interna.
+- Os anexos ficam num espaço privado do Supabase e são apagados 90 dias depois do envio (a limpeza roda quando o Administrador entra); o texto do relato fica no histórico. Limite de 10 relatos por pessoa por dia.
+
 ### Onboarding: confirmação ao desfazer a baixa
 
 - "Desfazer baixa" passa a pedir confirmação no próprio item ("Sim, desfazer" ou "Manter a baixa"), para evitar que um clique sem querer devolva o usuário às pendências.

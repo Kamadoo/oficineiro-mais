@@ -64,7 +64,7 @@
 <script src="./lib/onboarding.js"></script>
 </helmet>
 <div class="estrutura d-grid colunas-236-minmax-0-1fr min-h-100vh">
-  <dc-import name="menu" navCls="{{ menuClasse }}" closeNav="{{ fecharMenu }}" perfilTitulo="Gerente de Projetos" perfilLinha="{{ linhaDoPerfil }}" menu="{{ menu }}" abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}" temConfig="{{ temConfig }}" abrirConfig="{{ abrirConfig }}" temSair="{{ temSair }}" sairConta="{{ sairConta }}"></dc-import>
+  <dc-import name="menu" navCls="{{ menuClasse }}" closeNav="{{ fecharMenu }}" perfilTitulo="Gerente de Projetos" perfilLinha="{{ linhaDoPerfil }}" menu="{{ menu }}" abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}" temConfig="{{ temConfig }}" abrirConfig="{{ abrirConfig }}" temRelato="{{ temRelato }}" abrirRelato="{{ abrirRelato }}" temSair="{{ temSair }}" sairConta="{{ sairConta }}"></dc-import>
 
   <main class="min-w-0 d-flex eixo-column">
     <dc-import name="cabecalho" espacamento="gap-12-16 p-10-28" blocoClasse="cabecalho-titulo min-w-0" trilha="{{ trilha }}" cortaTrilha="{{ true }}" tituloClasse="espaco-nowrap rolagem-hidden reticencias-ellipsis" abrirMenu="{{ abrirMenu }}" titulo="{{ titulo }}" abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}"></dc-import>
@@ -2275,6 +2275,11 @@ class Component extends DCLogic {
       menu,
       titulo: itemDoMenu[1],
       trilha: itemDoMenu[2],
+      temRelato: typeof window.fsmReportarProblema === 'function',
+      abrirRelato: () => {
+        if (this.state.menuAberto) this.setState({ menuAberto: false });
+        if (typeof window.fsmReportarProblema === 'function') window.fsmReportarProblema();
+      },
       temConfig: typeof window.fsmConfiguracoes === 'function',
       abrirConfig: () => {
         if (this.state.menuAberto) this.setState({ menuAberto: false });

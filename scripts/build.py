@@ -195,6 +195,7 @@ def escrever_cabecalhos(hash_recursos):
             "style-src 'self' 'unsafe-inline'",
             "font-src 'self'",
             "img-src 'self' data: blob: https://server.arcgisonline.com",
+            "media-src 'self' blob:",
             ("connect-src 'self' data: blob: " + (m.group(0) if m else "")).strip(),
             "worker-src 'self' blob:",
             "frame-src 'self' data: blob:",

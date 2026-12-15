@@ -165,7 +165,7 @@
   <dc-import name="menu" navCls="{{ menuClasse }}" closeNav="{{ fecharMenu }}"
     perfilTitulo="{{ perfilTitulo }}" perfilLinha="{{ perfilLinha }}" menu="{{ menu }}"
     abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}"
-    temConfig="{{ temConfig }}" abrirConfig="{{ abrirConfig }}" temSair="{{ temSair }}"
+    temConfig="{{ temConfig }}" abrirConfig="{{ abrirConfig }}" temRelato="{{ temRelato }}" abrirRelato="{{ abrirRelato }}" temSair="{{ temSair }}"
     sairConta="{{ sairConta }}"></dc-import>
 
   <main class="min-w-0 d-flex eixo-column">
@@ -3128,6 +3128,11 @@ class Component extends DCLogic {
       menu,
       navegacao,
       titulo: TELAS.find(([chave]) => chave === s.tela)[1],
+      temRelato: typeof window.fsmReportarProblema === 'function',
+      abrirRelato: () => {
+        if (this.state.menuAberto) this.setState({ menuAberto: false });
+        if (typeof window.fsmReportarProblema === 'function') window.fsmReportarProblema();
+      },
       temConfig: typeof window.fsmConfiguracoes === 'function',
       abrirConfig: () => {
         if (this.state.menuAberto) this.setState({ menuAberto: false });

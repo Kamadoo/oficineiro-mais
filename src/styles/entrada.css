@@ -604,7 +604,8 @@ html[data-tema="escuro"] .ent-form {
   #fsm-saindo,
   #fsm-saindo span,
   #fsm-config,
-  #fsm-novidades {
+  #fsm-novidades,
+  #fsm-relato {
     animation: none !important;
   }
 }
@@ -978,11 +979,13 @@ html[data-tema="escuro"] {
 }
 @media print {
   #fsm-config,
-  #fsm-novidades {
+  #fsm-novidades,
+  #fsm-relato {
     display: none !important;
   }
 }
-#fsm-novidades {
+#fsm-novidades,
+#fsm-relato {
   position: fixed;
   inset: 0;
   z-index: 160;
@@ -994,7 +997,8 @@ html[data-tema="escuro"] {
   font-family: "Inter", system-ui, sans-serif;
   animation: fsmSurge 0.2s ease both;
 }
-#fsm-novidades * {
+#fsm-novidades *,
+#fsm-relato * {
   box-sizing: border-box;
 }
 .nov-caixa {
@@ -1106,7 +1110,8 @@ html[data-tema="escuro"] {
   outline-offset: 2px;
 }
 @media (max-width: 600px) {
-  #fsm-novidades {
+  #fsm-novidades,
+  #fsm-relato {
     align-items: flex-end;
     padding: 0;
   }
@@ -1936,4 +1941,107 @@ html[data-tema="escuro"] #area-logada main button.botao-limpo:focus-visible {
 html[data-animacoes="reduzir"] #area-logada main :is(button, a):hover,
 html[data-animacoes="reduzir"] #area-logada main button:active {
   transform: none !important;
+}
+.rel-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 18px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.rel-rotulo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cfg-txt);
+}
+.rel-texto {
+  min-height: 110px;
+  resize: vertical;
+  border: 1px solid var(--cfg-campo-borda);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  background: var(--cfg-sup);
+  color: var(--cfg-txt);
+}
+.rel-arquivo {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px dashed var(--cfg-campo-borda);
+  border-radius: 8px;
+  background: var(--cfg-sup2);
+  color: var(--cfg-acento-txt);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rel-arquivo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.rel-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rel-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--cfg-borda);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.rel-item span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rel-remover {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cfg-erro);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rel-rodape {
+  gap: 8px;
+}
+.rel-texto:focus-visible,
+.rel-arquivo:focus-within,
+.rel-remover:focus-visible {
+  outline: 2px solid var(--cfg-acento);
+  outline-offset: 2px;
+}
+.nov-ok[disabled] {
+  opacity: 0.6;
+  cursor: default;
 }

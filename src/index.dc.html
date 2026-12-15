@@ -324,6 +324,45 @@
     </div>
   </div>
 </sc-if>
+<sc-if value="{{ relAberta }}" hint-placeholder-val="{{ false }}">
+  <div id="fsm-relato" onClick="{{ relFora }}">
+    <div class="nov-caixa" role="dialog" aria-modal="true" aria-labelledby="rel-titulo" onKeyDown="{{ relTecla }}">
+      <header class="nov-topo">
+        <div class="nov-cab">
+          <h2 id="rel-titulo" tabIndex="-1">Reportar um problema</h2>
+        </div>
+        <button type="button" class="nov-fechar" aria-label="Fechar" onClick="{{ relFechar }}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </header>
+      <div class="rel-corpo">
+        <sc-if value="{{ rel.enviado }}" hint-placeholder-val="{{ false }}">
+          <div class="cfg-msg ok" role="status">Relato recebido. Obrigado: a equipe vai analisar o problema com as imagens enviadas.</div>
+        </sc-if>
+        <sc-if value="{{ rel.editando }}" hint-placeholder-val="{{ true }}">
+          <p class="cfg-nota">Conte o que aconteceu e anexe pelo menos uma foto ou um vídeo da tela. Evite mostrar senhas.</p>
+          <sc-if value="{{ rel.temTela }}" hint-placeholder-val="{{ true }}"><p class="cfg-nota">Tela: {{ rel.tela }}</p></sc-if>
+          <label class="rel-rotulo">O que aconteceu?<textarea id="rel-descricao" class="rel-texto" rows="5" maxlength="2000" value="{{ rel.descricao }}" onChange="{{ relEscrever }}" placeholder="Ex.: na Agenda, cliquei em Salvar e apareceu uma mensagem de erro"></textarea></label>
+          <div class="rel-rotulo">
+            <span id="rel-anexos-rot">Fotos ou vídeos (obrigatório: de 1 a 3, até 50 MB cada)</span>
+            <sc-if value="{{ rel.podeAnexar }}" hint-placeholder-val="{{ true }}"><label class="rel-arquivo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg>Escolher fotos ou vídeos<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/webm,.heic,.heif,.mov" multiple="{{ true }}" onChange="{{ relEscolher }}" aria-describedby="rel-anexos-rot"></label></sc-if>
+            <sc-if value="{{ rel.temArquivos }}" hint-placeholder-val="{{ false }}">
+              <ul class="rel-lista">
+                <sc-for list="{{ rel.arquivos }}" as="a" hint-placeholder-count="1">
+                  <li class="rel-item"><span>{{ a.rotulo }}</span><button type="button" class="rel-remover" onClick="{{ a.remover }}" aria-label="{{ a.aria }}">Remover</button></li>
+                </sc-for>
+              </ul>
+            </sc-if>
+          </div>
+          <sc-if value="{{ rel.temProgresso }}" hint-placeholder-val="{{ false }}"><div class="cfg-msg alerta" role="status">{{ rel.progresso }}</div></sc-if>
+          <sc-if value="{{ rel.temErro }}" hint-placeholder-val="{{ false }}"><div class="cfg-msg erro" role="alert">{{ rel.erro }}</div></sc-if>
+        </sc-if>
+      </div>
+      <div class="nov-rodape rel-rodape">
+        <button type="button" class="cfg-btn" onClick="{{ relFechar }}" disabled="{{ rel.ocupado }}">{{ rel.rotuloFechar }}</button>
+        <sc-if value="{{ rel.editando }}" hint-placeholder-val="{{ true }}"><button type="button" class="nov-ok" onClick="{{ relEnviar }}" disabled="{{ rel.ocupado }}">{{ rel.rotuloEnviar }}</button></sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
 <sc-if value="{{ saindo }}" hint-placeholder-val="{{ false }}"><div id="fsm-saindo" role="status" aria-live="polite"><span aria-hidden="true"></span>Saindo da sua conta…</div></sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
@@ -340,6 +379,7 @@ class Component extends DCLogic {
     falta: '',
     cfg: null,
     novidades: null,
+    relato: null,
     verSenha: false,
     verNova: false,
     verConfirma: false
@@ -391,7 +431,8 @@ class Component extends DCLogic {
       return;
     }
     const itens = N.paraPerfil(papel, vista);
-    if (!itens.length || this.state.etapa !== 'dentro' || this.state.cfg || this.state.novidades) return;
+    if (!itens.length || this.state.etapa !== 'dentro' || this.state.cfg || this.state.novidades || this.state.relato)
+      return;
     this._novVolta = document.activeElement;
     this.setState({ novidades: { itens, ultima: N.ultima() } });
     const area = document.getElementById('area-logada');
@@ -403,6 +444,109 @@ class Component extends DCLogic {
       const t = document.getElementById('nov-titulo');
       if (t) t.focus();
     }, 40);
+  }
+
+  abrirRelato() {
+    if (this.state.etapa !== 'dentro' || this.state.cfg || this.state.novidades || this.state.relato) return;
+    const A = window.FSM_AUTH;
+    this._relVolta = document.activeElement;
+    this.setState({
+      relato: {
+        tela: (A && A.telaAtual ? A.telaAtual() : '') || '',
+        descricao: '',
+        arquivos: [],
+        erro: '',
+        progresso: '',
+        ocupado: false,
+        enviado: false
+      }
+    });
+    const area = document.getElementById('area-logada');
+    if (area) area.inert = true;
+    try {
+      document.body.style.overflow = 'hidden';
+    } catch (e) {}
+    setTimeout(() => {
+      const t = document.getElementById('rel-titulo');
+      if (t) t.focus();
+    }, 40);
+  }
+
+  fecharRelato(forcar) {
+    const r = this.state.relato;
+    if (!r || (r.ocupado && !forcar)) return;
+    const area = document.getElementById('area-logada');
+    if (area) area.inert = false;
+    try {
+      document.body.style.overflow = '';
+    } catch (e) {}
+    this.setState({ relato: null });
+    const volta = this._relVolta;
+    this._relVolta = null;
+    setTimeout(() => {
+      if (volta && volta.focus && document.contains(volta) && volta !== document.body) volta.focus();
+    }, 40);
+  }
+
+  relMuda(mudanca) {
+    if (this.state.relato) this.setState({ relato: { ...this.state.relato, ...mudanca } });
+  }
+
+  escolherArquivosDoRelato(lista) {
+    const r = this.state.relato;
+    if (!r || r.ocupado) return;
+    const TIPOS = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      heic: 'image/heic',
+      heif: 'image/heif',
+      mp4: 'video/mp4',
+      mov: 'video/quicktime',
+      webm: 'video/webm'
+    };
+    const aceitos = new Set(Object.values(TIPOS));
+    const arquivos = r.arquivos.slice();
+    let erro = '';
+    Array.from(lista || []).forEach(f => {
+      const ext = String(f.name || '')
+        .split('.')
+        .pop()
+        .toLowerCase();
+      const tipo = aceitos.has(f.type) ? f.type : TIPOS[ext];
+      if (!tipo) erro = f.name + ': envie foto (JPG, PNG, WEBP) ou vídeo (MP4, MOV, WEBM).';
+      else if (f.size > 52428800) erro = f.name + ': o arquivo passa de 50 MB.';
+      else if (!f.size) erro = f.name + ': arquivo vazio.';
+      else if (arquivos.length >= 3) erro = 'Anexe no máximo 3 arquivos.';
+      else arquivos.push(tipo === f.type ? f : new File([f], f.name, { type: tipo }));
+    });
+    this.relMuda({ arquivos, erro });
+  }
+
+  async enviarRelato() {
+    const r = this.state.relato;
+    if (!r || r.ocupado) return;
+    const descricao = String(r.descricao || '').trim();
+    if (descricao.length < 10) return this.relMuda({ erro: 'Descreva o problema com pelo menos 10 caracteres.' });
+    if (!r.arquivos.length) return this.relMuda({ erro: 'Anexe pelo menos uma foto ou um vídeo da tela.' });
+    this.relMuda({ ocupado: true, erro: '', progresso: 'Registrando o relato…' });
+    try {
+      await window.FSM_AUTH.relatarProblema(descricao, r.arquivos, (i, n) =>
+        this.relMuda({ progresso: 'Enviando anexo ' + i + ' de ' + n + '…' })
+      );
+      this.relMuda({ ocupado: false, progresso: '', enviado: true });
+      setTimeout(() => {
+        const t = document.getElementById('rel-titulo');
+        if (t) t.focus();
+      }, 40);
+    } catch (x) {
+      this.relMuda({
+        ocupado: false,
+        progresso: '',
+        erro: (x && x.message) || 'Não foi possível enviar o relato. Tente de novo.'
+      });
+    }
   }
 
   fecharNovidades(marcar) {
@@ -433,7 +577,9 @@ class Component extends DCLogic {
   prenderFoco(e) {
     const caixa = e.currentTarget;
     const focaveis = Array.from(
-      caixa.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')
+      caixa.querySelectorAll(
+        'button:not([disabled]), [href], textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
     ).filter(el => el.offsetParent !== null);
     if (!focaveis.length) return;
     const primeiro = focaveis[0],
@@ -449,7 +595,7 @@ class Component extends DCLogic {
   }
 
   abrirConfig() {
-    if (this.state.etapa !== 'dentro' || this.state.cfg || this.state.novidades) return;
+    if (this.state.etapa !== 'dentro' || this.state.cfg || this.state.novidades || this.state.relato) return;
     this._cfgVolta = document.activeElement;
     this.setState({
       cfg: {
@@ -646,6 +792,7 @@ class Component extends DCLogic {
   componentDidMount() {
     this.pintarQr();
     window.fsmConfiguracoes = () => this.abrirConfig();
+    window.fsmReportarProblema = () => this.abrirRelato();
     if (!window.__fsmRola) {
       window.__fsmRola = true;
       let t = null;
@@ -679,6 +826,7 @@ class Component extends DCLogic {
     window.fsmSair = () => {
       if (this.state.cfg) this.fecharConfig();
       if (this.state.novidades) this.fecharNovidades(false);
+      if (this.state.relato) this.fecharRelato(true);
       if (this.state.saindo) return;
       this.setState({ saindo: true });
       setTimeout(() => {
@@ -706,6 +854,7 @@ class Component extends DCLogic {
     A.aoExpirar(m => {
       if (this.state.cfg) this.fecharConfig();
       if (this.state.novidades) this.fecharNovidades(false);
+      if (this.state.relato) this.fecharRelato(true);
       this.setState({
         etapa: 'login',
         acesso: null,
@@ -1128,8 +1277,55 @@ class Component extends DCLogic {
         ].map(([r, v]) => ({ r, v }))
       };
     }
+    const rel = s.etapa === 'dentro' ? s.relato : null;
     const nov = s.etapa === 'dentro' ? s.novidades : null;
     return {
+      relAberta: !!rel,
+      rel: rel
+        ? {
+            tela: rel.tela,
+            temTela: !!rel.tela,
+            descricao: rel.descricao,
+            enviado: rel.enviado,
+            editando: !rel.enviado,
+            podeAnexar: rel.arquivos.length < 3 && !rel.ocupado,
+            temArquivos: !!rel.arquivos.length,
+            arquivos: rel.arquivos.map((f, i) => ({
+              rotulo: f.name + ' · ' + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.ceil(f.size / 1024) + ' KB'),
+              aria: 'Remover ' + f.name,
+              remover: () => {
+                if (rel.ocupado) return;
+                const arquivos = this.state.relato.arquivos.filter((x, j) => j !== i);
+                this.relMuda({ arquivos, erro: '' });
+              }
+            })),
+            temProgresso: !!rel.progresso,
+            progresso: rel.progresso,
+            temErro: !!rel.erro,
+            erro: rel.erro,
+            ocupado: rel.ocupado,
+            rotuloFechar: rel.enviado ? 'Fechar' : 'Cancelar',
+            rotuloEnviar: rel.ocupado ? 'Enviando…' : 'Enviar relato'
+          }
+        : { arquivos: [] },
+      relFechar: () => this.fecharRelato(false),
+      relFora: e => {
+        if (e && e.target === e.currentTarget) this.fecharRelato(false);
+      },
+      relTecla: e => {
+        if (!e) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.fecharRelato(false);
+        } else if (e.key === 'Tab') this.prenderFoco(e);
+      },
+      relEscrever: e => this.relMuda({ descricao: e.target.value }),
+      relEscolher: e => {
+        const alvo = e && e.target;
+        this.escolherArquivosDoRelato(alvo ? alvo.files : []);
+        if (alvo) alvo.value = '';
+      },
+      relEnviar: () => this.enviarRelato(),
       novAberta: !!nov,
       novItens: nov
         ? nov.itens.map(n => ({ ...n, paraRotulo: n.para ? 'Para a equipe: ' + n.para : '' }))
