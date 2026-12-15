@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficineiro+ · Administrador · Problemas reportados</title>
+<script src="../vendor/dc-runtime/dc-runtime.js"></script>
+</head>
+<body>
+<x-dc>
+  <p class="m-0 fs-13 cor-cinza-600 lh-1p5 max-w-760">Relatos enviados pelo botão Reportar problema, de todos os perfis. As fotos e os vídeos ficam guardados por 90 dias; o texto fica no histórico.</p>
+  <div class="filtros d-flex gap-8-10 alinha-end quebra-wrap">
+    <label class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Mostrar</span><select style="background:var(--fundo-branco)" value="{{ filtro }}" onChange="{{ escolherFiltro }}"
+      class="h-40 borda-cinza-160 raio-8 p-0-10 fs-14 fonte-inherit max-w-240 largura-fundo fundo-branco"><sc-for list="{{ filtros }}" as="opcao" hint-placeholder-count="5"><option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option></sc-for></select></label>
+    <button onClick="{{ recarregar }}" disabled="{{ carregando }}" class="largura-total-celular h-40 borda-cinza-160 fundo-branco raio-8 p-0-14 fs-14 fw-600 fonte-inherit cor-ciano-850 botao-secundario">Atualizar</button>
+  </div>
+  <div role="status" aria-live="polite" class="fs-13 cor-cinza-600 min-h-20">{{ situacao }}</div>
+  <sc-if value="{{ temErro }}" hint-placeholder-val="{{ false }}"><div role="alert" class="fundo-vermelho-50 cor-vermelho-720 raio-10 p-12-14 fs-13">{{ erro }}</div></sc-if>
+  <sc-for list="{{ relatos }}" as="r" hint-placeholder-count="2">
+    <section style="background:var(--fundo-branco)" class="borda-cinza-110 raio-12 p-16-20 d-flex eixo-column gap-10 fundo-branco" aria-labelledby="{{ r.idTitulo }}">
+      <div class="d-flex alinha-center gap-8 quebra-wrap">
+        <h3 id="{{ r.idTitulo }}" class="m-0 fs-15">Relato {{ r.id }} · {{ r.quando }}</h3>
+        <span class="fs-12 fw-600 p-3-10 raio-999 fundo-ciano-40 cor-ciano-850">{{ r.estadoRotulo }}</span>
+      </div>
+      <p class="m-0 fs-13 cor-cinza-600">{{ r.quem }}</p>
+      <p class="m-0 fs-14 lh-1p5" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ r.descricao }}</p>
+      <sc-if value="{{ r.temTecnico }}" hint-placeholder-val="{{ false }}"><p class="m-0 fs-12 cor-cinza-600" style="overflow-wrap:anywhere">{{ r.tecnico }}</p></sc-if>
+      <ul class="m-0 p-0 d-flex eixo-column gap-8" style="list-style:none" aria-label="Anexos">
+        <sc-for list="{{ r.anexos }}" as="a" hint-placeholder-count="1">
+          <li class="d-flex eixo-column gap-6">
+            <div class="d-flex alinha-center gap-8 quebra-wrap">
+              <span class="fs-13">{{ a.rotulo }}</span>
+              <sc-if value="{{ a.podeVer }}" hint-placeholder-val="{{ true }}"><button onClick="{{ a.ver }}" disabled="{{ a.abrindo }}" aria-label="{{ a.aria }}" class="h-32 borda-cinza-160 fundo-branco raio-8 p-0-10 fs-13 fw-600 fonte-inherit cor-ciano-850 botao-secundario">{{ a.rotuloVer }}</button></sc-if>
+            </div>
+            <sc-if value="{{ a.ehImagem }}" hint-placeholder-val="{{ false }}"><img src="{{ a.url }}" alt="{{ a.alt }}" style="max-width:100%;max-height:420px;object-fit:contain;align-self:flex-start" class="raio-8 borda-cinza-110"></sc-if>
+            <sc-if value="{{ a.ehVideo }}" hint-placeholder-val="{{ false }}"><video src="{{ a.url }}" controls="{{ true }}" preload="metadata" aria-label="{{ a.alt }}" style="max-width:100%;max-height:420px;align-self:flex-start" class="raio-8"></video></sc-if>
+          </li>
+        </sc-for>
+      </ul>
+      <sc-if value="{{ r.temNota }}" hint-placeholder-val="{{ false }}"><p class="m-0 fs-13 cor-cinza-600">{{ r.notaTexto }}</p></sc-if>
+      <div class="d-flex gap-8-10 alinha-end quebra-wrap">
+        <label class="d-flex eixo-column gap-6"><span class="fs-12 cor-cinza-600 fw-600">Situação</span><select style="background:var(--fundo-branco)" value="{{ r.estadoEscolhido }}" onChange="{{ r.escolherEstado }}"
+          class="h-40 borda-cinza-160 raio-8 p-0-10 fs-14 fonte-inherit max-w-240 largura-fundo fundo-branco"><sc-for list="{{ estados }}" as="opcao" hint-placeholder-count="4"><option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option></sc-for></select></label>
+        <label class="d-flex eixo-column gap-6" style="flex:1 1 240px"><span class="fs-12 cor-cinza-600 fw-600">Nota interna (opcional)</span><textarea rows="1" maxlength="1000" value="{{ r.notaEscrita }}" onChange="{{ r.escreverNota }}" class="borda-cinza-160 raio-8 p-10-12 fs-14 fonte-inherit redim-vertical lh-1p5"></textarea></label>
+        <button onClick="{{ r.salvar }}" disabled="{{ r.semMudanca }}" class="largura-total-celular h-40 borda-0 raio-8 p-0-16 fs-14 fw-600 fonte-inherit cor-branco cursor-pointer" style="background:var(--destaque-ciano-660)">{{ r.rotuloSalvar }}</button>
+      </div>
+    </section>
+  </sc-for>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const contexto = this.props.contexto;
+    const c = contexto.relatos || {};
+    const atual = () => contexto.estado().relatos || {};
+    const mudar = parte => contexto.setState({ relatos: { ...atual(), ...parte } });
+    const mensagem = (x, padrao) => (x && x.message) || padrao;
+    const ESTADOS = [
+      ['novo', 'Novo'],
+      ['em_analise', 'Em análise'],
+      ['resolvido', 'Resolvido'],
+      ['descartado', 'Descartado']
+    ];
+    const ROTULO = Object.fromEntries(ESTADOS);
+    const PAPEL = {
+      oficineiro: 'Oficineiro',
+      direcao: 'Direção',
+      analista: 'Analista',
+      coordenador: 'Coordenador',
+      gerente: 'Gerente',
+      administrador: 'Administrador'
+    };
+    const FILTROS = [
+      ['abertos', 'Novos e em análise'],
+      ['novo', 'Novos'],
+      ['em_analise', 'Em análise'],
+      ['resolvido', 'Resolvidos'],
+      ['descartado', 'Descartados'],
+      ['todos', 'Todos']
+    ];
+    const carregar = async () => {
+      Object.values(atual().urls || {}).forEach(u => URL.revokeObjectURL(u));
+      mudar({ carregando: true, erro: '', urls: {}, abrindo: {}, edicoes: {}, salvando: {} });
+      try {
+        const A = window.FSM_AUTH;
+        await A.limparAnexosVencidos().catch(() => 0);
+        const [lista, anexos] = await Promise.all([A.relatosProblema(), A.anexosDosRelatos()]);
+        mudar({ lista: lista || [], anexos: anexos || [], carregando: false, carregado: true });
+      } catch (x) {
+        mudar({ carregando: false, carregado: true, erro: mensagem(x, 'Não foi possível carregar os relatos.') });
+      }
+    };
+    if (!c.carregado && !c.carregando && contexto.conectado) Promise.resolve().then(carregar);
+    const filtro = c.filtro || 'abertos';
+    const lista = (c.lista || []).filter(r =>
+      filtro === 'todos'
+        ? true
+        : filtro === 'abertos'
+          ? r.estado === 'novo' || r.estado === 'em_analise'
+          : r.estado === filtro
+    );
+    const anexosPor = {};
+    (c.anexos || []).forEach(a => {
+      (anexosPor[a.relato_id] = anexosPor[a.relato_id] || []).push(a);
+    });
+    const urls = c.urls || {};
+    const abrindo = c.abrindo || {};
+    const edicoes = c.edicoes || {};
+    const salvando = c.salvando || {};
+    const tamanho = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB');
+    const quando = iso =>
+      iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    const ver = async a => {
+      if (urls[a.caminho] || abrindo[a.caminho]) return;
+      mudar({ abrindo: { ...(atual().abrindo || {}), [a.caminho]: true }, erro: '' });
+      try {
+        const blob = await window.FSM_AUTH.baixarAnexo(a.caminho);
+        const url = URL.createObjectURL(new Blob([blob], { type: a.tipo }));
+        mudar({
+          urls: { ...(atual().urls || {}), [a.caminho]: url },
+          abrindo: { ...(atual().abrindo || {}), [a.caminho]: false }
+        });
+      } catch (x) {
+        mudar({
+          abrindo: { ...(atual().abrindo || {}), [a.caminho]: false },
+          erro: mensagem(x, 'Não foi possível abrir o anexo.')
+        });
+      }
+    };
+    const salvar = async r => {
+      const e = (atual().edicoes || {})[r.id] || {};
+      const estado = e.estado || r.estado;
+      const nota = e.nota !== undefined ? e.nota : r.nota || '';
+      mudar({ salvando: { ...(atual().salvando || {}), [r.id]: true }, erro: '' });
+      try {
+        await window.FSM_AUTH.mudarRelatoProblema(r.id, estado, nota.trim());
+        const nova = (atual().lista || []).map(x =>
+          x.id === r.id
+            ? {
+                ...x,
+                estado,
+                nota: nota.trim() || null,
+                atualizado_em: new Date().toISOString(),
+                atualizado_nome: 'você'
+              }
+            : x
+        );
+        const ed = { ...(atual().edicoes || {}) };
+        delete ed[r.id];
+        mudar({ lista: nova, edicoes: ed, salvando: { ...(atual().salvando || {}), [r.id]: false } });
+      } catch (x) {
+        mudar({
+          salvando: { ...(atual().salvando || {}), [r.id]: false },
+          erro: mensagem(x, 'Não foi possível salvar a situação.')
+        });
+      }
+    };
+    const total = (c.lista || []).length;
+    const novos = (c.lista || []).filter(r => r.estado === 'novo').length;
+    return {
+      filtro,
+      filtros: FILTROS.map(([valor, rotulo]) => ({ valor, rotulo })),
+      estados: ESTADOS.map(([valor, rotulo]) => ({ valor, rotulo })),
+      escolherFiltro: e => mudar({ filtro: e.target.value }),
+      recarregar: () => carregar(),
+      carregando: !!c.carregando,
+      situacao: c.carregando
+        ? 'Carregando relatos…'
+        : !c.carregado
+          ? ''
+          : total
+            ? total +
+              (total === 1 ? ' relato' : ' relatos') +
+              ' no histórico, ' +
+              novos +
+              (novos === 1 ? ' novo' : ' novos') +
+              '. Mostrando ' +
+              lista.length +
+              '.'
+            : 'Nenhum relato recebido até agora.',
+      temErro: !!c.erro,
+      erro: c.erro || '',
+      relatos: lista.map(r => {
+        const e = edicoes[r.id] || {};
+        const estadoEscolhido = e.estado || r.estado;
+        const notaEscrita = e.nota !== undefined ? e.nota : r.nota || '';
+        const semMudanca = !!salvando[r.id] || (estadoEscolhido === r.estado && notaEscrita.trim() === (r.nota || ''));
+        const editar = parte =>
+          mudar({
+            edicoes: { ...(atual().edicoes || {}), [r.id]: { ...((atual().edicoes || {})[r.id] || {}), ...parte } }
+          });
+        return {
+          id: r.id,
+          idTitulo: 'rp-relato-' + r.id,
+          quando: quando(r.criado_em),
+          estadoRotulo: ROTULO[r.estado] || r.estado,
+          quem: r.autor_nome + ' · ' + (PAPEL[r.papel] || r.papel) + (r.tela ? ' · Tela: ' + r.tela : ''),
+          descricao: r.descricao,
+          temTecnico: !!(r.navegador || r.versao),
+          tecnico: [r.versao ? 'Versão ' + r.versao : '', r.navegador || ''].filter(Boolean).join(' · '),
+          temNota: !!(r.nota || r.atualizado_em),
+          notaTexto:
+            (r.atualizado_em
+              ? 'Atualizado em ' + quando(r.atualizado_em) + (r.atualizado_nome ? ' por ' + r.atualizado_nome : '')
+              : '') + (r.nota ? (r.atualizado_em ? '. ' : '') + 'Nota: ' + r.nota : ''),
+          anexos: (anexosPor[r.id] || []).map(a => {
+            const ehVideo = a.tipo.indexOf('video/') === 0;
+            const url = urls[a.caminho] || '';
+            const apagado = !!a.apagado_em;
+            return {
+              rotulo:
+                (ehVideo ? 'Vídeo ' : 'Foto ') +
+                a.ordem +
+                ' · ' +
+                a.nome +
+                ' · ' +
+                tamanho(a.tamanho) +
+                (apagado ? ' · apagado após 90 dias' : ''),
+              podeVer: !apagado && !url,
+              abrindo: !!abrindo[a.caminho],
+              rotuloVer: abrindo[a.caminho] ? 'Abrindo…' : ehVideo ? 'Ver vídeo' : 'Ver foto',
+              aria: (ehVideo ? 'Ver vídeo ' : 'Ver foto ') + a.ordem + ' do relato ' + r.id,
+              ver: () => ver(a),
+              url,
+              ehImagem: !!url && !ehVideo,
+              ehVideo: !!url && ehVideo,
+              alt: (ehVideo ? 'Vídeo ' : 'Foto ') + a.ordem + ' do relato ' + r.id
+            };
+          }),
+          estadoEscolhido,
+          escolherEstado: ev => editar({ estado: ev.target.value }),
+          notaEscrita,
+          escreverNota: ev => editar({ nota: ev.target.value }),
+          semMudanca,
+          rotuloSalvar: salvando[r.id] ? 'Salvando…' : 'Salvar',
+          salvar: () => salvar(r)
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

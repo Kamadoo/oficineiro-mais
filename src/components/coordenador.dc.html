@@ -139,7 +139,7 @@
 <script src="./lib/base-acessos.js"></script>
 </helmet>
 <div class="estrutura d-grid colunas-236-minmax-0-1fr min-h-100vh">
-  <dc-import name="menu" navCls="{{ menuClasse }}" closeNav="{{ fecharMenu }}" perfilTitulo="{{ perfilTitulo }}" menu="{{ menu }}" temSino="{{ temSino }}" abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}" temConfig="{{ temConfig }}" abrirConfig="{{ abrirConfig }}" temSair="{{ temSair }}" sairConta="{{ sairConta }}"></dc-import>
+  <dc-import name="menu" navCls="{{ menuClasse }}" closeNav="{{ fecharMenu }}" perfilTitulo="{{ perfilTitulo }}" menu="{{ menu }}" temSino="{{ temSino }}" abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}" temConfig="{{ temConfig }}" abrirConfig="{{ abrirConfig }}" temRelato="{{ temRelato }}" abrirRelato="{{ abrirRelato }}" temSair="{{ temSair }}" sairConta="{{ sairConta }}"></dc-import>
 
   <main class="min-w-0 d-flex eixo-column">
     <dc-import name="cabecalho" espacamento="gap-12-16 p-10-28" blocoClasse="min-w-0" temSino="{{ temSino }}" abrirMenu="{{ abrirMenu }}" titulo="{{ titulo }}" abrirNotif="{{ abrirNotif }}" notifAria="{{ notifAria }}" temNotif="{{ temNotif }}" notifN="{{ notifN }}">
@@ -206,6 +206,7 @@
 <sc-if value="{{ is.consulta }}" hint-placeholder-val="{{ false }}"><dc-import name="coordenador-consulta" contexto="{{ contexto }}"></dc-import></sc-if>
 <sc-if value="{{ is.convites }}" hint-placeholder-val="{{ false }}"><dc-import name="coordenador-convites" contexto="{{ contexto }}"></dc-import></sc-if>
 <sc-if value="{{ is.baseAcessos }}" hint-placeholder-val="{{ false }}"><dc-import name="coordenador-base-acessos" contexto="{{ contexto }}"></dc-import></sc-if>
+<sc-if value="{{ is.relatos }}" hint-placeholder-val="{{ false }}"><dc-import name="coordenador-relatos" contexto="{{ contexto }}"></dc-import></sc-if>
 <sc-if value="{{ is.feriados }}" hint-placeholder-val="{{ false }}"><dc-import name="coordenador-feriados" contexto="{{ contexto }}"></dc-import></sc-if>
 <sc-if value="{{ is.sistema }}" hint-placeholder-val="{{ false }}"><dc-import name="coordenador-sistema" contexto="{{ contexto }}"></dc-import></sc-if>
 
@@ -326,7 +327,8 @@ const ESTADO_DAS_TELAS = [
   'feriadoARemover',
   'configuracoes',
   'convites',
-  'baseAcessos'
+  'baseAcessos',
+  'relatos'
 ];
 const VALORES_DAS_TELAS = [
   'is',
@@ -626,6 +628,7 @@ class Component extends DCLogic {
       feriadoARemover: null,
       convites: {},
       baseAcessos: {},
+      relatos: {},
       configuracoes: { email: '', telefone: '', horario: '' },
       cicloDosRelatorios: '',
       relatoriosDoCiclo: [],
@@ -1235,6 +1238,7 @@ class Component extends DCLogic {
         this.carregarAdminDados();
         this.carregarAuditoria();
         this.carregarAdminExtras();
+        if (window.FSM_AUTH.limparAnexosVencidos) window.FSM_AUTH.limparAnexosVencidos().catch(() => 0);
       });
     } catch (x) {}
   }
@@ -2188,6 +2192,7 @@ class Component extends DCLogic {
             ['carteiras', 'Carteiras', 0],
             ['feriados', 'Feriados e recessos', 0],
             ['sistema', 'Configurações do sistema', 0],
+            ['relatos', 'Problemas reportados', 0],
             ['auditoria', 'Auditoria', 0]
           ]
         : [])
@@ -2213,6 +2218,8 @@ class Component extends DCLogic {
               this.setState({ convites: { ...this.state.convites, carregado: false, resultado: '' } });
             if (k === 'baseAcessos' && this.state.ehAdmin)
               this.setState({ baseAcessos: { ...this.state.baseAcessos, carregado: false } });
+            if (k === 'relatos' && this.state.ehAdmin)
+              this.setState({ relatos: { ...this.state.relatos, carregado: false } });
           }),
         classe: ativo ? 'fundo-branco-a9' : 'fundo-transparent',
         bg: ativo ? 'rgba(255,255,255,.09)' : 'transparent',
@@ -2237,6 +2244,7 @@ class Component extends DCLogic {
       convites: 'Convites de primeiro acesso',
       baseAcessos: 'Base de acessos do B.I.',
       sistema: 'Configurações do sistema',
+      relatos: 'Problemas reportados',
       auditoria: 'Auditoria'
     };
     const abaAtual = s.abas[s.tela];
@@ -2355,6 +2363,7 @@ class Component extends DCLogic {
       feriados: s.ehAdmin && s.tela === 'feriados',
       convites: s.ehAdmin && s.tela === 'convites',
       baseAcessos: s.ehAdmin && s.tela === 'baseAcessos',
+      relatos: s.ehAdmin && s.tela === 'relatos',
       sistema: s.ehAdmin && s.tela === 'sistema',
       presenca: s.tela === 'presenca',
       agendas: s.tela === 'agendas',
@@ -2472,6 +2481,11 @@ class Component extends DCLogic {
       titulo: titulos[s.tela],
       abas: tabs,
       temAbas: !!ABAS_POR_TELA[s.tela],
+      temRelato: typeof window.fsmReportarProblema === 'function',
+      abrirRelato: () => {
+        if (this.state.menuAberto) this.setState({ menuAberto: false });
+        if (typeof window.fsmReportarProblema === 'function') window.fsmReportarProblema();
+      },
       temConfig: typeof window.fsmConfiguracoes === 'function',
       abrirConfig: () => {
         if (this.state.menuAberto) this.setState({ menuAberto: false });

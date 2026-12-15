@@ -441,6 +441,111 @@ window.FSM_AUTH =
 
     return {
       configurado,
+      telaAtual,
+      async relatarProblema(descricao, arquivos, aoAvancar) {
+        const lista = Array.from(arquivos || []);
+        const criado = await chamar('/rest/v1/rpc/criar_relato_problema', {
+          metodo: 'POST',
+          token: token(),
+          corpo: {
+            p_descricao: String(descricao || ''),
+            p_tela: (telaAtual() || document.title || '').slice(0, 200),
+            p_navegador: String(navigator.userAgent || '').slice(0, 200),
+            p_versao: String((window.FSM_SOBRE && window.FSM_SOBRE.versao) || '').slice(0, 20),
+            p_anexos: lista.map(f => ({ nome: String(f.name || '').slice(0, 200), tipo: f.type, tamanho: f.size }))
+          }
+        });
+        const caminhos = (criado && criado.caminhos) || [];
+        for (let i = 0; i < lista.length; i++) {
+          if (aoAvancar) aoAvancar(i + 1, lista.length);
+          let r;
+          try {
+            r = await fetch(
+              urlBase() +
+                '/storage/v1/object/relatos-problema/' +
+                caminhos[i].split('/').map(encodeURIComponent).join('/'),
+              {
+                method: 'POST',
+                headers: {
+                  apikey: chave(),
+                  Authorization: 'Bearer ' + token(),
+                  'Content-Type': lista[i].type,
+                  'x-upsert': 'false'
+                },
+                cache: 'no-store',
+                credentials: 'omit',
+                referrerPolicy: 'no-referrer',
+                body: lista[i]
+              }
+            );
+          } catch (e) {
+            throw new Error('Sem conexão para enviar o anexo ' + (i + 1) + '. Verifique a internet e tente de novo.', {
+              cause: e
+            });
+          }
+          if (!r.ok)
+            throw new Error('Não foi possível enviar o anexo ' + (i + 1) + ' (' + r.status + '). Tente de novo.');
+        }
+        await chamar('/rest/v1/rpc/confirmar_relato_problema', {
+          metodo: 'POST',
+          token: token(),
+          corpo: { p_id: Number(criado.id) }
+        });
+        return criado.id;
+      },
+      relatosProblema() {
+        return chamarTudo(
+          '/rest/v1/relatos_problema?select=id,criado_em,autor_nome,papel,tela,descricao,navegador,versao,estado,nota,atualizado_em,atualizado_nome&order=criado_em.desc',
+          { token: token() }
+        );
+      },
+      anexosDosRelatos() {
+        return chamarTudo(
+          '/rest/v1/relatos_problema_anexos?select=id,relato_id,ordem,caminho,nome,tipo,tamanho,apagado_em&order=relato_id,ordem',
+          { token: token() }
+        );
+      },
+      mudarRelatoProblema(id, estado, nota) {
+        return chamar('/rest/v1/rpc/mudar_relato_problema', {
+          metodo: 'POST',
+          token: token(),
+          corpo: { p_id: Number(id), p_estado: String(estado || ''), p_nota: nota ? String(nota) : null }
+        });
+      },
+      async baixarAnexo(caminho) {
+        const r = await fetch(
+          urlBase() +
+            '/storage/v1/object/authenticated/relatos-problema/' +
+            String(caminho).split('/').map(encodeURIComponent).join('/'),
+          {
+            headers: { apikey: chave(), Authorization: 'Bearer ' + token() },
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer'
+          }
+        );
+        if (!r.ok) throw new Error('Não foi possível abrir o anexo (' + r.status + ').');
+        return r.blob();
+      },
+      async limparAnexosVencidos() {
+        const vencidos =
+          (await chamar('/rest/v1/rpc/anexos_vencidos', { metodo: 'POST', token: token(), corpo: {} })) || [];
+        if (!vencidos.length) return 0;
+        const r = await fetch(urlBase() + '/storage/v1/object/relatos-problema', {
+          method: 'DELETE',
+          headers: { apikey: chave(), Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          body: JSON.stringify({ prefixes: vencidos.map(v => v.caminho) })
+        });
+        if (!r.ok) return 0;
+        return chamar('/rest/v1/rpc/marcar_anexos_apagados', {
+          metodo: 'POST',
+          token: token(),
+          corpo: { p_ids: vencidos.map(v => Number(v.id)) }
+        });
+      },
       aoExpirar(fn) {
         aoExpirar = fn;
       },
