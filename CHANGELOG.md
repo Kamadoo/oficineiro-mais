@@ -2,6 +2,12 @@
 
 ## Próxima versão
 
+### Jornada: atendido, aguardando uso
+
+- Em "marcar situação", a primeira opção passa a ser "Atendido, aguardando uso", com observação opcional: o usuário sai dos "Usuários para tratar" por 14 dias, sem ir para o gerente, e volta à lista se continuar sem uso na plataforma depois desse prazo.
+- O quadro de usuários para tratar mostra quantos estão atendidos aguardando uso, e a aba Usuários indica "atendido" no estágio.
+- Um usuário atendido ainda pode ser marcado como saída, transferência ou licença.
+
 ### Novidades por perfil
 
 - Ao entrar, cada pessoa vê uma vez um aviso com as melhorias recentes que valem para o seu perfil; quem está acima na hierarquia vê também as dos perfis abaixo (Gerente, Coordenador, Analista e Oficineiro; Direção abaixo do Gerente e do Coordenador; Administrador vê todas).
