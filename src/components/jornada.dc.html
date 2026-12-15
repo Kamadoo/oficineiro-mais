@@ -609,7 +609,7 @@
             <sc-if value="{{ conta.aberta }}" hint-placeholder-val="{{ false }}">
               <div class="d-grid gap-10 p-12 m-0-0-8 raio-10 fundo-ciano-40 borda-cinza-110" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
                 <sc-if value="{{ usuarios.tratar.temAlertaDePerfil }}" hint-placeholder-val="{{ false }}"><span class="fs-13 cor-ambar-745 fundo-ambar-55 raio-8 p-8-10" style="grid-column:1/-1">{{ usuarios.tratar.alertaDePerfil }}</span></sc-if>
-                <label class="d-flex eixo-column gap-4 fs-12 fw-600 cor-cinza-750">O que aconteceu com este usuário?<select style="background:var(--fundo-branco)" onChange="{{ usuarios.tratar.escolherAcao }}" value="{{ usuarios.tratar.form.acao }}" class="h-36 borda-cinza-160 raio-8 p-0-8 fs-13 fundo-branco"><option value="saiu">Saiu da rede</option><option value="transferido">Transferido para outra escola</option><option value="licenca">Licença sem vencimento</option></select><span class="fs-11 fw-400 cor-cinza-600 lh-1p45">{{ usuarios.tratar.explicacao }}</span></label>
+                <label class="d-flex eixo-column gap-4 fs-12 fw-600 cor-cinza-750">O que aconteceu com este usuário?<select style="background:var(--fundo-branco)" onChange="{{ usuarios.tratar.escolherAcao }}" value="{{ usuarios.tratar.form.acao }}" class="h-36 borda-cinza-160 raio-8 p-0-8 fs-13 fundo-branco"><option value="atendido">Atendido, aguardando uso</option><option value="saiu">Saiu da rede</option><option value="transferido">Transferido para outra escola</option><option value="licenca">Licença sem vencimento</option></select><span class="fs-11 fw-400 cor-cinza-600 lh-1p45">{{ usuarios.tratar.explicacao }}</span></label>
                 <sc-if value="{{ usuarios.tratar.pedeDestino }}" hint-placeholder-val="{{ false }}"><label class="d-flex eixo-column gap-4 fs-12 fw-600 cor-cinza-750">Nova escola<select style="background:var(--fundo-branco)" onChange="{{ usuarios.tratar.escolherDestino }}" value="{{ usuarios.tratar.form.destino }}" class="h-36 borda-cinza-160 raio-8 p-0-8 fs-13 fundo-branco"><option value="">Escolha a escola</option><sc-for list="{{ usuarios.tratar.opcoesDeDestino }}" as="opcao" hint-placeholder-count="5"><option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option></sc-for></select></label></sc-if>
                 <label class="d-flex eixo-column gap-4 fs-12 fw-600 cor-cinza-750">{{ usuarios.tratar.rotuloDaObservacao }}<textarea rows="2" value="{{ usuarios.tratar.form.obs }}" onChange="{{ usuarios.tratar.escreverObservacao }}" maxlength="500" placeholder="{{ usuarios.tratar.dicaDaObservacao }}" class="borda-cinza-160 raio-8 p-8-10 fs-13"></textarea></label>
                 <span class="d-flex gap-6 alinha-end">
@@ -922,6 +922,8 @@ const PADRAO = {
   copia: ''
 };
 const EM_TRATATIVA = new Set(['pend_desat', 'em_analise', 'desativado']);
+const FORA_DA_LISTA = new Set([...EM_TRATATIVA, 'atendido']);
+const ACAO_PADRAO = 'atendido';
 const avisoDePerfil = conta =>
   conta.perfil !== 'A' && /@aluno\./i.test(conta.email || '')
     ? 'e-mail de aluno, perfil no B.I.: ' + PERFIS[conta.perfil]
@@ -932,6 +934,11 @@ const GRUPOS_DE_TRATAR = [
   ['ne', 'Não engajados', c => c.estagio === 'ev' || c.estagio === 'sm']
 ];
 const ACOES_DE_TRATAR = {
+  atendido: [
+    'Sai da lista por 14 dias. Se continuar sem uso na plataforma depois disso, volta para a lista.',
+    'Observação',
+    'Opcional. Ex.: apresentada a plataforma, senha redefinida'
+  ],
   saiu: [
     'Sai da lista e vai para o gerente desativar.',
     'Motivo da saída (obrigatório)',
@@ -1483,7 +1490,7 @@ class Component extends DCLogic {
     const podeTratar = typeof jornada.tratarUsuario === 'function';
     const nomeDe = id => ((jornada.escolaDe(id) || {}).nome || 'outra escola').replace(/^\S+ - /, '');
     const contas = local.contas.filter(
-      c => !EM_TRATATIVA.has(c.situacao) && (memoria.perfil === 'todos' || c.perfil === memoria.perfil)
+      c => !FORA_DA_LISTA.has(c.situacao) && (memoria.perfil === 'todos' || c.perfil === memoria.perfil)
     );
     const contagem = {};
     GRUPOS_DE_TRATAR.forEach(([codigo, , regra]) => (contagem[codigo] = contas.filter(regra).length));
@@ -1494,6 +1501,9 @@ class Component extends DCLogic {
       .filter(regra)
       .sort((a, b) => a.perfil.localeCompare(b.perfil) || a.nome.localeCompare(b.nome, 'pt-BR'));
     const recebidos = contas.filter(c => c.origem && c.origem !== local.id).length;
+    const atendidos = local.contas.filter(
+      c => c.situacao === 'atendido' && (memoria.perfil === 'todos' || c.perfil === memoria.perfil)
+    ).length;
     const form = memoria.tratarForm && lista.some(c => c.id === memoria.tratarForm.pessoa) ? memoria.tratarForm : null;
     const visiveis = lista.slice(0, memoria.tratarLimite);
     const copiarCampo = (campo, um, varios) => () =>
@@ -1508,8 +1518,9 @@ class Component extends DCLogic {
       visivel: true,
       nota:
         (recebidos ? plural(recebidos, 'recebido', 'recebidos') + ' por transferência · ' : '') +
+        (atendidos ? plural(atendidos, 'atendido', 'atendidos') + ' aguardando uso · ' : '') +
         (podeTratar
-          ? 'Clique no nome para marcar se o usuário saiu da rede, foi transferido ou está de licença sem vencimento.'
+          ? 'Clique no nome para marcar se o usuário foi atendido e aguarda uso, saiu da rede, foi transferido ou está de licença sem vencimento.'
           : 'Usuários não implementados, sem uso no mês e não engajados.'),
       chips: GRUPOS_DE_TRATAR.map(([codigo, rotulo]) => ({
         rotulo,
@@ -1541,7 +1552,7 @@ class Component extends DCLogic {
           aberta,
           expandida: aberta ? 'true' : 'false',
           abrir: () =>
-            this.lembrar({ tratarForm: aberta ? null : { pessoa: c.id, acao: 'saiu', destino: '', obs: '' } }),
+            this.lembrar({ tratarForm: aberta ? null : { pessoa: c.id, acao: ACAO_PADRAO, destino: '', obs: '' } }),
           temNota: !!notas.length,
           nota: notas.join(' · '),
           temAlerta: !!alerta,
@@ -1575,8 +1586,8 @@ class Component extends DCLogic {
   formularioDeTratar(chave, form, escolaAtual, memoria, jornada, conta) {
     const podeTratar = typeof jornada.tratarUsuario === 'function';
     const mudar = campo => e => this.lembrar({ [chave]: { ...memoria[chave], [campo]: e.target.value } });
-    const acao = form ? form.acao : 'saiu';
-    const textos = ACOES_DE_TRATAR[acao] || ACOES_DE_TRATAR.saiu;
+    const acao = form ? form.acao : ACAO_PADRAO;
+    const textos = ACOES_DE_TRATAR[acao] || ACOES_DE_TRATAR[ACAO_PADRAO];
     const obs = form ? form.obs.trim() : '';
     const incompleto =
       !form || memoria.salvando || (acao === 'transferido' && !form.destino) || (acao === 'saiu' && obs.length < 3);
@@ -1595,7 +1606,7 @@ class Component extends DCLogic {
           PERFIS[conta.perfil] +
           '. O perfil se corrige no cadastro do portal.'
         : '',
-      form: form || { acao: 'saiu', destino: '', obs: '' },
+      form: form || { acao: ACAO_PADRAO, destino: '', obs: '' },
       explicacao: textos[0],
       rotuloDaObservacao: textos[1],
       dicaDaObservacao: textos[2],
@@ -2765,7 +2776,7 @@ class Component extends DCLogic {
       c.diasSemAcesso < 0 ? '—' : Base.dmy(Base.add(referencia, -Math.max(0, c.diasSemAcesso)));
     const podeTratarUsuario = typeof jornada.tratarUsuario === 'function';
     const tratavel = c =>
-      podeTratarUsuario && !EM_TRATATIVA.has(c.situacao) && GRUPOS_DE_TRATAR.some(([, , regra]) => regra(c));
+      podeTratarUsuario && !FORA_DA_LISTA.has(c.situacao) && GRUPOS_DE_TRATAR.some(([, , regra]) => regra(c));
     const usuariosVisiveis = listaDeUsuarios.slice(0, memoria.usuLimite);
     const contaAberta = memoria.usuTratarForm
       ? usuariosVisiveis.find(c => c.id === memoria.usuTratarForm.pessoa && tratavel(c))
@@ -2785,7 +2796,7 @@ class Component extends DCLogic {
         .sort((a, b) => a.local.nome.localeCompare(b.local.nome, 'pt-BR'))
         .map(u => ({ valor: String(u.local.id), rotulo: u.local.nome })),
       dica: podeTratarUsuario
-        ? 'Clique no nome para marcar se o usuário saiu da rede, foi transferido para outra escola ou está de licença sem vencimento. Usuários engajados não precisam de tratativa.'
+        ? 'Clique no nome para marcar se o usuário foi atendido e aguarda uso, saiu da rede, foi transferido para outra escola ou está de licença sem vencimento. Usuários engajados não precisam de tratativa.'
         : '',
       temDica: podeTratarUsuario,
       tratar: this.formularioDeTratar(
@@ -2811,14 +2822,14 @@ class Component extends DCLogic {
           aberta,
           expandida: aberta ? 'true' : 'false',
           abrir: () =>
-            this.lembrar({ usuTratarForm: aberta ? null : { pessoa: c.id, acao: 'saiu', destino: '', obs: '' } }),
+            this.lembrar({ usuTratarForm: aberta ? null : { pessoa: c.id, acao: ACAO_PADRAO, destino: '', obs: '' } }),
           perfil: PERFIS[c.perfil],
           escola: c.escola,
           ano: c.turma || (c.ano ? c.ano + 'º ano' : '—'),
           ultimoAcesso: ultimoAcessoDe(c),
           diasSemAcesso: c.diasSemAcesso < 0 ? '—' : String(c.diasSemAcesso),
           diasDeUso: String(c.diasDeUso),
-          estagio: ESTAGIOS[c.estagio][0],
+          estagio: ESTAGIOS[c.estagio][0] + (c.situacao === 'atendido' ? ' · atendido' : ''),
           estagioCor: ESTAGIOS[c.estagio][1],
           temperatura: TEMPERATURAS[faixa][0],
           marcaCor: TEMPERATURAS[faixa][1],

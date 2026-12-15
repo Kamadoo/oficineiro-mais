@@ -245,6 +245,13 @@ window.FSM_NOVIDADES =
         perfis: ['gerente'],
         texto:
           'Visita vinculada à agenda do analista agora pode ser editada: abra a visita e use Editar para mudar a data ou o horário.'
+      },
+      {
+        id: 41,
+        data: '2026-12-15',
+        perfis: ['gerente', 'analista'],
+        texto:
+          'Na Jornada, marque o usuário como "Atendido, aguardando uso": ele sai da lista por 14 dias e volta se continuar sem uso.'
       }
     ];
 
