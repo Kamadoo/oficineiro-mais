@@ -441,15 +441,14 @@ window.FSM_AUTH =
 
     return {
       configurado,
-      telaAtual,
-      async relatarProblema(descricao, arquivos, aoAvancar) {
+      async relatarProblema(descricao, tela, arquivos, aoAvancar) {
         const lista = Array.from(arquivos || []);
         const criado = await chamar('/rest/v1/rpc/criar_relato_problema', {
           metodo: 'POST',
           token: token(),
           corpo: {
             p_descricao: String(descricao || ''),
-            p_tela: (telaAtual() || document.title || '').slice(0, 200),
+            p_tela: String(tela || '').slice(0, 200),
             p_navegador: String(navigator.userAgent || '').slice(0, 200),
             p_versao: String((window.FSM_SOBRE && window.FSM_SOBRE.versao) || '').slice(0, 20),
             p_anexos: lista.map(f => ({ nome: String(f.name || '').slice(0, 200), tipo: f.type, tamanho: f.size }))

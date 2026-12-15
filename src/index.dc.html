@@ -339,7 +339,7 @@
         </sc-if>
         <sc-if value="{{ rel.editando }}" hint-placeholder-val="{{ true }}">
           <p class="cfg-nota">Conte o que aconteceu e anexe pelo menos uma foto ou um vídeo da tela. Evite mostrar senhas.</p>
-          <sc-if value="{{ rel.temTela }}" hint-placeholder-val="{{ true }}"><p class="cfg-nota">Tela: {{ rel.tela }}</p></sc-if>
+          <label class="rel-rotulo">Em qual tela está o problema?<select id="rel-tela" class="rel-escolha" value="{{ rel.tela }}" onChange="{{ relEscolherTela }}"><option value="">Escolha a tela</option><sc-for list="{{ rel.telas }}" as="t" hint-placeholder-count="5"><option value="{{ t }}">{{ t }}</option></sc-for></select></label>
           <label class="rel-rotulo">O que aconteceu?<textarea id="rel-descricao" class="rel-texto" rows="5" maxlength="2000" value="{{ rel.descricao }}" onChange="{{ relEscrever }}" placeholder="Ex.: na Agenda, cliquei em Salvar e apareceu uma mensagem de erro"></textarea></label>
           <div class="rel-rotulo">
             <span id="rel-anexos-rot">Fotos ou vídeos (obrigatório: de 1 a 3, até 50 MB cada)</span>
@@ -448,11 +448,19 @@ class Component extends DCLogic {
 
   abrirRelato() {
     if (this.state.etapa !== 'dentro' || this.state.cfg || this.state.novidades || this.state.relato) return;
-    const A = window.FSM_AUTH;
     this._relVolta = document.activeElement;
+    const telas = [];
+    document.querySelectorAll('#area-logada aside nav button .flex-1').forEach(el => {
+      const nome = (el.textContent || '').trim();
+      if (nome && !telas.includes(nome)) telas.push(nome);
+    });
+    ['Configurações', 'Entrada e senha', 'Outro lugar'].forEach(nome => {
+      if (!telas.includes(nome)) telas.push(nome);
+    });
     this.setState({
       relato: {
-        tela: (A && A.telaAtual ? A.telaAtual() : '') || '',
+        telas,
+        tela: '',
         descricao: '',
         arquivos: [],
         erro: '',
@@ -528,11 +536,12 @@ class Component extends DCLogic {
     const r = this.state.relato;
     if (!r || r.ocupado) return;
     const descricao = String(r.descricao || '').trim();
+    if (!r.tela) return this.relMuda({ erro: 'Escolha em qual tela está o problema.' });
     if (descricao.length < 10) return this.relMuda({ erro: 'Descreva o problema com pelo menos 10 caracteres.' });
     if (!r.arquivos.length) return this.relMuda({ erro: 'Anexe pelo menos uma foto ou um vídeo da tela.' });
     this.relMuda({ ocupado: true, erro: '', progresso: 'Registrando o relato…' });
     try {
-      await window.FSM_AUTH.relatarProblema(descricao, r.arquivos, (i, n) =>
+      await window.FSM_AUTH.relatarProblema(descricao, r.tela, r.arquivos, (i, n) =>
         this.relMuda({ progresso: 'Enviando anexo ' + i + ' de ' + n + '…' })
       );
       this.relMuda({ ocupado: false, progresso: '', enviado: true });
@@ -578,7 +587,7 @@ class Component extends DCLogic {
     const caixa = e.currentTarget;
     const focaveis = Array.from(
       caixa.querySelectorAll(
-        'button:not([disabled]), [href], textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], textarea:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
     ).filter(el => el.offsetParent !== null);
     if (!focaveis.length) return;
@@ -1284,7 +1293,7 @@ class Component extends DCLogic {
       rel: rel
         ? {
             tela: rel.tela,
-            temTela: !!rel.tela,
+            telas: rel.telas,
             descricao: rel.descricao,
             enviado: rel.enviado,
             editando: !rel.enviado,
@@ -1307,7 +1316,7 @@ class Component extends DCLogic {
             rotuloFechar: rel.enviado ? 'Fechar' : 'Cancelar',
             rotuloEnviar: rel.ocupado ? 'Enviando…' : 'Enviar relato'
           }
-        : { arquivos: [] },
+        : { arquivos: [], telas: [] },
       relFechar: () => this.fecharRelato(false),
       relFora: e => {
         if (e && e.target === e.currentTarget) this.fecharRelato(false);
@@ -1320,6 +1329,7 @@ class Component extends DCLogic {
         } else if (e.key === 'Tab') this.prenderFoco(e);
       },
       relEscrever: e => this.relMuda({ descricao: e.target.value }),
+      relEscolherTela: e => this.relMuda({ tela: e.target.value, erro: '' }),
       relEscolher: e => {
         const alvo = e && e.target;
         this.escolherArquivosDoRelato(alvo ? alvo.files : []);
