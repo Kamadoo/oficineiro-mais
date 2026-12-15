@@ -63,6 +63,15 @@ select throws_ok(format('select public.confirmar_relato_problema(%s)', pg_temp.u
 select pg_temp.como('00000000-0000-0000-0000-0000000d1a01');
 select is((select count(*)::int from public.relatos_problema), 0, 'relato em envio não aparece para o administrador');
 
+reset role;
+do $$
+begin
+  if to_regclass('storage.objects') is not null then
+    execute 'insert into storage.objects (bucket_id, name) select ''relatos-problema'', caminho from public.relatos_problema_anexos where relato_id = (select max(id) from public.relatos_problema)';
+  end if;
+end;
+$$;
+set local role authenticated;
 select pg_temp.como('00000000-0000-0000-0000-0000000d1a02');
 select lives_ok(format('select public.confirmar_relato_problema(%s)', pg_temp.ultimo()), 'autor confirma o envio');
 select is((select count(*)::int from public.relatos_problema), 0, 'analista não lê relatos');
