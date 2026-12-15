@@ -374,6 +374,7 @@ class Component extends DCLogic {
     erroNovaVisita: '',
     visitaAberta: null,
     baixa: null,
+    desfazendo: null,
     erroBaixa: ''
   };
   memoria = {
@@ -1176,6 +1177,7 @@ class Component extends DCLogic {
     }
   }
   async desfazerBaixa(item) {
+    this.setState({ desfazendo: null });
     try {
       await window.FSM_AUTH.reabrirOnboarding(item.id);
       await this.carregarOnboarding();
@@ -1448,6 +1450,9 @@ class Component extends DCLogic {
       carregarPeriodo: periodo => this.carregarPeriodo(periodo),
       abrirBaixa: (item, escola, ordem) => this.abrirBaixa(item, escola, ordem),
       desfazerBaixa: item => this.desfazerBaixa(item),
+      desfazendo: this.state.desfazendo,
+      pedirDesfazer: item => this.setState({ desfazendo: item.id }),
+      cancelarDesfazer: () => this.setState({ desfazendo: null }),
       exportar: (nome, aba, linhas) => this.exportar(nome, aba, linhas)
     };
     contexto.pendencias = this.pendenciasDaCarteira(contexto);

@@ -25,7 +25,14 @@
     <sc-for list="{{ concluidos }}" as="item" hint-placeholder-count="1">
       <div class="d-flex quebra-wrap alinha-center gap-6-16 p-10-0 borda-t-cinza-70 fs-13">
         <span class="flex-1-1-220 fw-600">{{ item.nome }}</span><span class="flex-1-1-200 cor-cinza-750">{{ item.escola }}</span><span class="flex-1-1-240 cor-cinza-600 fs-12">{{ item.baixa }}</span>
-        <sc-if value="{{ item.podeDesfazer }}" hint-placeholder-val="{{ true }}"><button onClick="{{ item.desfazer }}" aria-label="{{ item.rotuloDesfazer }}" class="h-30 borda-cinza-160 fundo-branco raio-6 p-0-10 fs-12 fw-600 cor-ciano-850 botao-secundario">Desfazer baixa</button></sc-if>
+        <sc-if value="{{ item.mostraDesfazer }}" hint-placeholder-val="{{ true }}"><button onClick="{{ item.pedirDesfazer }}" aria-label="{{ item.rotuloDesfazer }}" class="h-30 borda-cinza-160 fundo-branco raio-6 p-0-10 fs-12 fw-600 cor-ciano-850 botao-secundario">Desfazer baixa</button></sc-if>
+        <sc-if value="{{ item.confirmando }}" hint-placeholder-val="{{ false }}">
+          <div role="alertdialog" aria-label="{{ item.rotuloDesfazer }}" class="d-flex quebra-wrap alinha-center gap-8 fundo-ambar-55 raio-8 p-8-10 largura-total-celular">
+            <span class="fs-13 cor-ambar-745 fw-600">Desfazer a baixa? {{ item.nome }} volta para as pendências.</span>
+            <button onClick="{{ item.desfazer }}" class="h-30 borda-0 cor-branco raio-6 p-0-10 fs-12 fw-600 fundo-ciano-660" style="background:var(--destaque-ciano-660)">Sim, desfazer</button>
+            <button onClick="{{ item.cancelarDesfazer }}" class="h-30 borda-cinza-160 fundo-branco raio-6 p-0-10 fs-12 fw-600 cor-cinza-750 botao-secundario">Manter a baixa</button>
+          </div>
+        </sc-if>
       </div>
     </sc-for>
     <sc-if value="{{ semConcluidos }}" hint-placeholder-val="{{ false }}"><span class="fs-13 cor-cinza-600 p-8-0">Nenhum onboarding concluído ainda.</span></sc-if>
@@ -61,8 +68,11 @@ class Component extends DCLogic {
           : '',
         rotuloBaixa: 'Dar baixa no onboarding de ' + item.nome,
         darBaixa: () => contexto.abrirBaixa(item, escolaDe(item), contexto.ordemDe(item)),
-        podeDesfazer: item.baixa_por === contexto.usuario,
-        rotuloDesfazer: 'Desfazer a baixa de ' + item.nome,
+        mostraDesfazer: item.baixa_por === contexto.usuario && contexto.desfazendo !== item.id,
+        confirmando: item.baixa_por === contexto.usuario && contexto.desfazendo === item.id,
+        rotuloDesfazer: 'Desfazer baixa de ' + item.nome,
+        pedirDesfazer: () => contexto.pedirDesfazer(item),
+        cancelarDesfazer: () => contexto.cancelarDesfazer(),
         desfazer: () => contexto.desfazerBaixa(item)
       };
     };
