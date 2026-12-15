@@ -2,6 +2,10 @@
 
 ## Próxima versão
 
+### Onboarding: confirmação ao desfazer a baixa
+
+- "Desfazer baixa" passa a pedir confirmação no próprio item ("Sim, desfazer" ou "Manter a baixa"), para evitar que um clique sem querer devolva o usuário às pendências.
+
 ### Jornada: atendido, aguardando uso
 
 - Em "marcar situação", a primeira opção passa a ser "Atendido, aguardando uso", com observação opcional: o usuário sai dos "Usuários para tratar" por 14 dias, sem ir para o gerente, e volta à lista se continuar sem uso na plataforma depois desse prazo.
